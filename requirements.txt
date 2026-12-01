@@ -1,0 +1,20 @@
+httpx
+python-jobspy
+playwright
+beautifulsoup4
+pydantic
+sqlmodel
+anthropic
+pypdf
+streamlit
+plotly
+typer
+apscheduler
+pyyaml
+python-dotenv
+pandas
+fastapi
+uvicorn
+python-multipart
+pytest
+-e .

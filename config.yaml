@@ -1,0 +1,72 @@
+# Edit this file to match what you are looking for.
+# Nothing personal is stored here; your resume/profile live in data/.
+
+target_roles:
+  - software engineer intern
+  - software engineer
+  - backend developer
+  - frontend developer
+  - full stack developer
+  - data engineer
+
+# Extra keywords that boost the cheap prefilter (match against title/description)
+keywords:
+  - python
+  - javascript
+  - typescript
+  - react
+  - sql
+  - api
+
+# Titles containing any of these are dropped before scoring
+exclude_title_keywords:
+  - senior director
+  - vice president
+  - sales
+  - recruiter
+
+include_internships: true
+
+locations:
+  - Philippines          # used for Indeed/Glassdoor/Adzuna/JobStreet/Kalibrr
+  - Remote               # remote / global sources
+
+# Which sources to run (each fails independently)
+sources:
+  ats: true
+  remoteok: true
+  adzuna: true
+  jobspy: true       # Indeed PH + Glassdoor
+  jobstreet: true
+  kalibrr: true
+
+jobspy:
+  sites: [indeed, glassdoor]
+  country_indeed: philippines
+  location: Philippines
+  hours_old: 336
+  results_per_term: 15
+
+adzuna:
+  country: ph
+
+# Public ATS board slugs. Replace/extend with companies you care about.
+# Find the slug in the company's careers URL, e.g. boards.greenhouse.io/<slug>
+ats_boards:
+  greenhouse: [gitlab, stripe, datadog]
+  lever: [spotify, palantir]
+  ashby: [ramp, notion]
+
+scoring:
+  prefilter_top_n: 40      # max jobs per run sent to Claude
+  min_score: 60            # dashboard highlight / "good match" threshold
+
+scraping:
+  delay_seconds: 2.0
+  max_retries: 3
+  timeout_seconds: 20
+  user_agent: "jobbot/0.1 (personal job search tool)"
+
+browser:
+  profile_dir: data/browser_profile
+  headless: false

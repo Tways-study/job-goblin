@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jobbot"
+version = "0.1.0"
+description = "Job & internship finder, scorer and review-then-submit application helper"
+requires-python = ">=3.12"
+dependencies = [
+  "httpx", "python-jobspy", "playwright", "beautifulsoup4", "pydantic", "sqlmodel",
+  "anthropic", "pypdf", "streamlit", "plotly", "typer", "apscheduler", "pyyaml",
+  "python-dotenv", "pandas", "fastapi", "uvicorn", "python-multipart",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+jobbot = "jobbot.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["jobbot*"]
+
+[tool.setuptools.package-data]
+jobbot = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
