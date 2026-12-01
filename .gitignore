@@ -9,3 +9,4 @@ browser_profile/
 .streamlit/secrets.toml
 
 graphify-out/
+*.egg-info/
