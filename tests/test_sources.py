@@ -32,12 +32,21 @@ def test_ashby_skips_unlisted():
 def test_remoteok_filters_and_skips_legal():
     jobs = remoteok.parse_remoteok(jf("remoteok.json"))
     assert len(jobs) == 1 and jobs[0].salary_min == 50000 and jobs[0].region == "remote"
+    assert jobs[0].salary_period == "yearly"
 
 
 def test_kalibrr():
     (j,) = kalibrr.parse_kalibrr(jf("kalibrr.json"))
     assert j.location == "Pasig, Philippines" and "/c/sprout/jobs/276196/" in j.url
     assert "Python" in j.description
+
+
+@pytest.mark.parametrize("extra,expected", [({"salary_interval": "month"}, "monthly"),
+                                            ({"salary_interval": "year"}, "yearly"),
+                                            ({"salary_interval": "sprint"}, ""), ({}, "")])
+def test_kalibrr_pay_period_comes_from_the_listing(extra, expected):
+    payload = {"jobs": [{"name": "Dev", "company_name": "Co", "base_salary": 30000, **extra}]}
+    assert kalibrr.parse_kalibrr(payload)[0].salary_period == expected
 
 
 def test_jobstreet():
@@ -55,6 +64,13 @@ def test_jobspy_rows_handle_nan():
     ]).to_dict("records")
     jobs = jobspy_src.parse_jobspy_rows(rows)
     assert len(jobs) == 1 and jobs[0].salary_min is None and jobs[0].source == "indeed"
+
+
+@pytest.mark.parametrize("interval,expected", [("Monthly", "monthly"), ("hourly", "hourly"),
+                                               ("fortnightly", ""), (None, ""), (float("nan"), "")])
+def test_jobspy_pay_period(interval, expected):
+    row = {"site": "indeed", "job_url": "https://x/1", "title": "Dev", "company": "Co", "interval": interval}
+    assert jobspy_src.parse_jobspy_rows([row])[0].salary_period == expected
 
 
 def test_parse_dt_epoch_ms_and_iso():

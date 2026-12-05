@@ -8,6 +8,7 @@ from .base import Source, apply_limit, html_to_text, parse_dt, search_terms
 
 log = logging.getLogger(__name__)
 SEARCH = "https://www.kalibrr.com/kjs/job_board/search"
+PERIODS = {"year": "yearly", "month": "monthly", "week": "weekly", "day": "daily", "hour": "hourly"}
 
 
 def parse_kalibrr(payload: dict) -> list[JobIn]:
@@ -24,7 +25,9 @@ def parse_kalibrr(payload: dict) -> list[JobIn]:
             company=j.get("company_name") or comp.get("name", ""), location=loc,
             remote=bool(j.get("is_work_from_home")), url=url, description=desc.strip(),
             salary_min=j.get("base_salary"), salary_max=j.get("maximum_salary"),
-            currency=j.get("salary_currency") or "", posted_at=parse_dt(j.get("activation_date")),
+            currency=j.get("salary_currency") or "",
+            salary_period=PERIODS.get(j.get("salary_interval"), ""),
+            posted_at=parse_dt(j.get("activation_date")),
             region="ph"))
     return out
 

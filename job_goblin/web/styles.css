@@ -296,6 +296,23 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
 .bullets li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
 .bullets svg { margin-top: 3px; color: var(--accent); }
 .desc { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.6; color: color-mix(in oklab, var(--ink) 88%, var(--muted)); max-height: 360px; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px; }
+/* match breakdown */
+details.fit summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 10px; padding: 10px 0; }
+details.fit summary::-webkit-details-marker { display: none; }
+details.fit summary::before { content: ""; width: 6px; height: 6px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); rotate: -45deg; }
+details.fit[open] summary::before { rotate: 45deg; }
+.fit-title { font-weight: 550; }
+.fit-label { color: var(--muted); font-weight: 550; text-align: right; }
+.fit-bar { grid-column: 1 / -1; height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.fit-bar span { display: block; height: 100%; background: var(--accent); }
+.fit.excellent .fit-label, .fit.good .fit-label { color: var(--accent); }
+.fit.fair .fit-label, .fit.limited .fit-label { color: var(--amber); }
+.fit.fair .fit-bar span, .fit.limited .fit-bar span { background: var(--amber); }
+details.fit p { padding: 0 0 8px 16px; }
+.pay-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; }
+fieldset.plain { border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset.plain legend { padding: 0; }
+
 details.qa { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
 details.qa summary { cursor: pointer; padding: 12px 16px; font-weight: 550; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
 details.qa summary::after { content: "+"; font: 500 16px var(--mono); color: var(--muted); }

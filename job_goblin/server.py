@@ -24,10 +24,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlmodel import func, select
 
-from . import config, db, llm
+from . import config, db, fit, llm
 from .apply import tracker
 from .models import (APPLICATION_STATUSES, OUTREACH_CHANNELS, OUTREACH_STATUSES, Application, Job,
-                     Outreach, Profile, UsageLog, utcnow)
+                     Outreach, Preferences, Profile, UsageLog, utcnow)
 
 log = logging.getLogger(__name__)
 WEB_DIR = Path(__file__).parent / "web"
@@ -198,6 +198,7 @@ def get_job(job_id: int):
         a = s.exec(select(Application).where(Application.job_id == job_id)).first()
         out = job_out(j, a.status if a else None)
         out.update(description=j.description[:12000], reasons=j.reasons(), missing=j.missing(),
+                   match=fit.breakdown(j, fit.load_preferences()),
                    all_skills=j.skill_list(), ats=j.ats,
                    application=({"status": a.status, "cover_letter": a.cover_letter,
                                  "answers": json.loads(a.answers or "{}"), "notes": a.notes,
@@ -373,6 +374,19 @@ def save_key(body: KeyBody):
     os.environ.update(new)
     llm._client = None
     return {"has_key": True}
+
+
+# ---------------------------------------------------------------- preferences (data/preferences.json)
+
+@app.get("/api/preferences")
+def get_preferences():
+    return fit.load_preferences()
+
+
+@app.put("/api/preferences")
+def put_preferences(body: Preferences):
+    fit.save_preferences(body)
+    return body
 
 
 # ---------------------------------------------------------------- settings (config.yaml)

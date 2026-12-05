@@ -150,10 +150,10 @@ function mdLite(text) {
   }
   return root;
 }
-function tagInput(values, onChange, placeholder) {
+function tagInput(values, onChange, placeholder, label = placeholder) {
   let vals = [...values];
   const wrap = h("div.tags");
-  const input = h("input", { type: "text", placeholder, "aria-label": placeholder });
+  const input = h("input", { type: "text", placeholder, "aria-label": label });
   const draw = () => {
     wrap.replaceChildren(...vals.map((v, i) => h("span.chip", {}, v,
       h("button", { type: "button", "aria-label": `Remove ${v}`, onclick: () => { vals.splice(i, 1); onChange(vals); draw(); input.focus(); } }, icon("x")))), input);
@@ -521,6 +521,7 @@ async function viewProfile() {
   main.append(skeleton());
   let cfg; try { cfg = await api("GET", "/settings"); } catch (e) { main.replaceChildren(h("div.empty", {}, h("h3", {}, "Could not load settings"), h("p", {}, e.message))); return; }
   const usage = await api("GET", "/usage").catch(() => []);
+  const prefs = await api("GET", "/preferences").catch(() => null);
   if (S.route !== "profile") return;
   const p = st.profile;
 
@@ -567,6 +568,7 @@ async function viewProfile() {
           st.has_resume && st.has_key ? h("div.actions", { style: "margin-top:12px" }, h("button.btn.small", { type: "button", onclick: readResume }, icon("spark"), p ? "Read it again" : "Read resume")) : null,
           p?.skills?.length ? h("div", { style: "margin-top:18px" }, h("div.label", { style: "margin-bottom:8px" }, `Skills ${ai()} found (edit freely)`),
             tagInput(p.skills, async (v) => { try { await api("PATCH", "/profile", { skills: v }); } catch (e) { toast(e.message, true); } }, "Add a skill")) : null),
+        prefs ? preferencesCard(prefs) : null,
         h("section.card", {}, h("div.card-head", {}, h("h2", {}, "AI API key"),
           h("span.chip", { class: st.has_key ? "accent" : "bad" }, st.has_key ? "Connected" : "Missing")),
           h("p.note", { style: "margin-bottom:12px" }, `Used for scoring, cover letters and insights (${ai()}, model ${st.model}). Your resume and job text are sent to that provider. A Claude (sk-ant-) or Meta (LLM_) key works; saving one switches to it. Stored in .env on this computer only.`),
@@ -608,6 +610,46 @@ async function openJob(id) {
   drawer.querySelector(".drawer-body")?.scrollTo(0, 0);
 }
 
+const FIT_FILL = { excellent: 100, good: 75, fair: 50, limited: 25 };
+
+// The word carries the rating; the bar only repeats it, so it is hidden from screen readers.
+function matchSection(j) {
+  return h("section", { "aria-labelledby": "match-heading" },
+    h("h2#match-heading", {}, j.score == null ? "Match breakdown" : `${j.score}% match`),
+    h("div", {}, j.match.map(m => h("details.fit", { class: m.rating || "unknown" },
+      h("summary", {}, h("span.fit-title", {}, m.title), h("span.fit-label", {}, m.label),
+        h("span.fit-bar", { "aria-hidden": "true" }, h("span", { style: `inline-size:${FIT_FILL[m.rating] || 0}%` }))),
+      h("p.note", {}, m.note)))));
+}
+
+function preferencesCard(prefs) {
+  const draft = { ...prefs, settings: [...prefs.settings], cities: [...prefs.cities] };
+  const pay = h("input", { type: "text", id: "target-pay", name: "target_pay", inputmode: "numeric", autocomplete: "off", placeholder: "30,000", value: prefs.target_pay ?? "" });
+  const currency = h("select", { id: "pay-currency", name: "currency" }, ["PHP", "USD"].map(c => h("option", { value: c, selected: prefs.currency === c }, c)));
+  const setting = (key, label) => h("label.toggle", {}, h("span", {}, label),
+    h("input", { type: "checkbox", name: "settings", value: key, checked: draft.settings.includes(key),
+      onchange: (e) => { draft.settings = e.target.checked ? [...draft.settings, key] : draft.settings.filter(x => x !== key); } }));
+  const save = async (e) => {
+    e.preventDefault();
+    const raw = pay.value.replace(/[,\s]/g, "");
+    if (raw && !(Number(raw) > 0)) { toast("Target pay must be a number above zero.", true); pay.focus(); return; }
+    try {
+      await api("PUT", "/preferences", { ...draft, target_pay: raw ? Number(raw) : null, currency: currency.value });
+      toast("Preferences saved.");
+    } catch (err) { toast(err.message, true); }
+  };
+  return h("section.card", {}, h("div.card-head", {}, h("h2#prefs-heading", {}, "What you want")),
+    h("form.form-grid", { "aria-labelledby": "prefs-heading", onsubmit: save },
+      h("p.note", {}, "Used for the pay and location bars on each job. Saved only on this computer."),
+      h("div.pay-row", {},
+        h("div.field", {}, h("label.label", { for: "target-pay" }, "Target monthly pay"), pay),
+        h("div.field", {}, h("label.label", { for: "pay-currency" }, "Currency"), currency)),
+      h("fieldset.plain", {}, h("legend.label", {}, "Work settings you accept"),
+        setting("remote", "Remote"), setting("hybrid", "Hybrid"), setting("onsite", "On-site")),
+      h("div.field", {}, h("span", {}, "Preferred cities"), tagInput(draft.cities, v => draft.cities = v, "e.g. Makati", "Preferred cities")),
+      h("div.actions", {}, h("button.btn.primary", { type: "submit" }, "Save preferences"))));
+}
+
 function drawJob(j) {
   const a = j.application;
   const letter = h("textarea", { rows: 12, "aria-label": "Cover letter", placeholder: `Press “Prepare application” and ${ai()} drafts a letter from your resume.` }, a?.cover_letter || "");
@@ -639,6 +681,7 @@ function drawJob(j) {
       h("div.chips", {}, chipsFor(j)),
       h("div.actions", {}, safeUrl(j.url) ? h("a.btn", { href: safeUrl(j.url), target: "_blank", rel: "noopener noreferrer" }, "Open posting", icon("ext")) : null, prepare, fill, planOutreach(j), sel)),
     h("div.drawer-body", {},
+      matchSection(j),
       h("section", {}, h("h2", {}, "Why it fits"),
         j.reasons.length ? h("ul.bullets", {}, j.reasons.map(r => h("li", {}, icon("check"), h("span", {}, r))))
           : h("p.note", {}, j.score == null ? "Not scored yet. Use “Score matches” at the top of the page." : `No notes from ${ai()} for this one.`)),

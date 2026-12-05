@@ -12,16 +12,32 @@ from .models import Job, JobIn
 _engine = None
 
 
+def _migrate(eng) -> None:
+    """There's no migration tool: add the columns an older jobs.db lacks, keeping every row."""
+    with eng.begin() as c:
+        have = {r[1] for r in c.exec_driver_sql("PRAGMA table_info(job)")}
+        if "match_breakdown" not in have:
+            c.exec_driver_sql("ALTER TABLE job ADD COLUMN match_breakdown VARCHAR")
+        if "salary_period" not in have:
+            c.exec_driver_sql("ALTER TABLE job ADD COLUMN salary_period VARCHAR NOT NULL DEFAULT ''")
+            # these two sources always quote the same period; others are filled by a later search
+            c.exec_driver_sql("UPDATE job SET salary_period = CASE source WHEN 'remoteok' THEN 'yearly' "
+                              "ELSE 'monthly' END WHERE source IN ('remoteok', 'kalibrr') "
+                              "AND (salary_min > 0 OR salary_max > 0)")
+
+
 def get_engine(path=None):
     global _engine
     if path is not None:
         eng = create_engine(f"sqlite:///{path}")
         SQLModel.metadata.create_all(eng)
+        _migrate(eng)
         return eng
     if _engine is None:
         config.DATA_DIR.mkdir(parents=True, exist_ok=True)
         _engine = create_engine(f"sqlite:///{config.DB_PATH}")
         SQLModel.metadata.create_all(_engine)
+        _migrate(_engine)
     return _engine
 
 
@@ -31,6 +47,13 @@ def session(engine=None):
         yield s
 
 
+def _fill_period(s: Session, job_hash: str, j: JobIn) -> None:
+    row = s.exec(select(Job).where(Job.hash == job_hash)).first()
+    if row and not row.salary_period and (row.salary_min, row.salary_max) == (j.salary_min, j.salary_max):
+        row.salary_period = j.salary_period
+        s.add(row)
+
+
 def upsert_jobs(s: Session, jobs: Iterable[JobIn]) -> tuple[int, int]:
     """Insert new jobs, deduping by hash(company+title+location). Returns (new, dupes)."""
     existing = set(s.exec(select(Job.hash)).all())
@@ -38,6 +61,8 @@ def upsert_jobs(s: Session, jobs: Iterable[JobIn]) -> tuple[int, int]:
     for j in jobs:
         h = j.hash
         if h in existing or not j.title or not j.company:
+            if h in existing and j.salary_period:
+                _fill_period(s, h, j)
             dupes += 1
             continue
         existing.add(h)

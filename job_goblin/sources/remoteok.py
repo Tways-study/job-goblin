@@ -22,7 +22,9 @@ def parse_remoteok(payload: list) -> list[JobIn]:
             company=j.get("company", ""), location=j.get("location") or "Remote", remote=True,
             url=j.get("url") or j.get("apply_url", ""), description=html_to_text(j.get("description", "")),
             salary_min=j.get("salary_min") or None, salary_max=j.get("salary_max") or None,
-            currency="USD" if j.get("salary_min") else "", posted_at=parse_dt(j.get("date") or j.get("epoch")),
+            currency="USD" if j.get("salary_min") else "",
+            salary_period="yearly" if j.get("salary_min") or j.get("salary_max") else "",
+            posted_at=parse_dt(j.get("date") or j.get("epoch")),
             region="remote"))
     return out
 

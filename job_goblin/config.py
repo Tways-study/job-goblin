@@ -14,6 +14,7 @@ DATA_DIR = ROOT / "data"
 DB_PATH = DATA_DIR / "jobs.db"
 RESUME_PATH = DATA_DIR / "resume.pdf"
 PROFILE_PATH = DATA_DIR / "profile.json"
+PREFS_PATH = DATA_DIR / "preferences.json"
 CONFIG_PATH = ROOT / "config.yaml"
 DEFAULT_PROVIDER = "anthropic"
 PROVIDERS: dict[str, dict[str, Any]] = {

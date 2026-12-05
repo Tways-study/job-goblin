@@ -77,6 +77,11 @@ Cost: prefilter before any AI call, per-job skill caching, prompt caching on sys
 
 ## The GUI
 
+Each job's panel has four match bars. Skills and culture are rated by the AI when a job is scored
+(rescore older ones with `job-goblin score --rescore`). Pay and location are compared with what you
+set under Profile → What you want, saved in `data/preferences.json`. Pay shows "Can't compare" when
+the pay period is unknown or the currency differs; nothing is converted.
+
 `job-goblin gui` starts a local web app (FastAPI + a plain HTML/CSS/JS frontend, no build step) bound to
 127.0.0.1 only. Everything you can do in the CLI is there: find jobs, score them, read the market
 insights, prepare a cover letter, and open the review-then-submit browser. You can also upload your

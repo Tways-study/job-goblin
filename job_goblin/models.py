@@ -4,9 +4,9 @@ import hashlib
 import json
 import re
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlmodel import Field as SField
 from sqlmodel import SQLModel
 
@@ -36,6 +36,7 @@ class JobIn(BaseModel):
     salary_min: Optional[float] = None
     salary_max: Optional[float] = None
     currency: str = ""
+    salary_period: str = ""  # yearly | monthly | weekly | daily | hourly | "" unknown
     posted_at: Optional[datetime] = None
     ats: str = ""            # greenhouse | lever | ashby | ""
     region: str = "ph"       # ph | remote
@@ -63,6 +64,7 @@ class Job(SQLModel, table=True):
     salary_min: Optional[float] = None
     salary_max: Optional[float] = None
     currency: str = ""
+    salary_period: str = ""
     posted_at: Optional[datetime] = None
     ats: str = ""
     region: str = "ph"
@@ -73,12 +75,16 @@ class Job(SQLModel, table=True):
     score_reasons: str = "[]"       # JSON list
     missing_skills: str = "[]"      # JSON list
     skills: Optional[str] = None    # JSON list once extracted (cached)
+    match_breakdown: Optional[str] = None  # JSON: AI ratings for skills and culture
 
     def reasons(self) -> list[str]:
         return json.loads(self.score_reasons or "[]")
 
     def missing(self) -> list[str]:
         return json.loads(self.missing_skills or "[]")
+
+    def breakdown(self) -> dict:
+        return json.loads(self.match_breakdown or "{}")
 
     def skill_list(self) -> list[str]:
         return json.loads(self.skills) if self.skills else []
@@ -132,6 +138,19 @@ class Profile(BaseModel):
     education: list[str] = Field(default_factory=list)
     target_roles: list[str] = Field(default_factory=list)
     resume_text: str = ""
+
+
+class Preferences(BaseModel):
+    """What the user wants from a job. Kept local in data/preferences.json."""
+    target_pay: Optional[float] = Field(None, gt=0)  # monthly
+    currency: Literal["PHP", "USD"] = "PHP"
+    settings: list[Literal["remote", "hybrid", "onsite"]] = Field(default_factory=list)
+    cities: list[str] = Field(default_factory=list)
+
+    @field_validator("cities")
+    @classmethod
+    def _clean(cls, v: list[str]) -> list[str]:
+        return [c.strip() for c in v if c.strip()]
 
 
 OUTREACH_STATUSES = ["planned", "contacted", "replied", "meeting", "closed"]

@@ -9,6 +9,7 @@ from ..models import JobIn
 from .base import Source, apply_limit, parse_dt, search_terms
 
 log = logging.getLogger(__name__)
+PERIODS = {"yearly", "monthly", "weekly", "daily", "hourly"}
 
 
 def _f(v):
@@ -27,13 +28,15 @@ def parse_jobspy_rows(rows: list[dict]) -> list[JobIn]:
         loc = _f(r.get("location")) or ""
         dp = _f(r.get("date_posted"))
         posted = parse_dt(dp.isoformat()) if hasattr(dp, "isoformat") else parse_dt(dp)
+        period = str(_f(r.get("interval")) or "").lower()
         out.append(JobIn(
             source=str(_f(r.get("site")) or "jobspy"), external_id=str(_f(r.get("id")) or ""),
             title=str(title), company=str(company), location=str(loc),
             remote=bool(_f(r.get("is_remote"))) or "remote" in str(loc).lower(), url=str(url),
             description=str(_f(r.get("description")) or ""),
             salary_min=_f(r.get("min_amount")), salary_max=_f(r.get("max_amount")),
-            currency=str(_f(r.get("currency")) or ""), posted_at=posted, region="ph"))
+            currency=str(_f(r.get("currency")) or ""),
+            salary_period=period if period in PERIODS else "", posted_at=posted, region="ph"))
     return out
 
 
