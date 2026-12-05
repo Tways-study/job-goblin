@@ -109,7 +109,7 @@ def try_profile() -> Optional[Profile]:
 
 def need_key() -> None:
     try:
-        config.model_name()  # also rejects a bad JOBBOT_PROVIDER / JOBBOT_MODEL
+        config.model_name()  # also rejects a bad JOB_GOBLIN_PROVIDER / JOB_GOBLIN_MODEL
         ok = config.has_key()
     except config.ConfigError as e:
         raise HTTPException(400, str(e))
@@ -122,11 +122,11 @@ def _ai_status() -> dict:
     try:
         info = config.provider_info()
     except config.ConfigError:
-        return {"has_key": False, "provider_label": "AI", "model": "check JOBBOT_PROVIDER in .env"}
+        return {"has_key": False, "provider_label": "AI", "model": "check JOB_GOBLIN_PROVIDER in .env"}
     try:
         model = config.model_name()
     except config.ConfigError:
-        model = "check JOBBOT_MODEL in .env"
+        model = "check JOB_GOBLIN_MODEL in .env"
     return {"has_key": config.has_key(), "provider_label": info["label"], "model": model}
 
 
@@ -270,7 +270,7 @@ def open_form(job_id: int):
         a = s.exec(select(Application).where(Application.job_id == job_id)).first()
         if not (a and a.cover_letter):
             need_key()
-    proc = subprocess.Popen([sys.executable, "-m", "jobbot.cli", "apply", str(job_id)],
+    proc = subprocess.Popen([sys.executable, "-m", "job_goblin.cli", "apply", str(job_id)],
                             cwd=str(config.ROOT), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return {"pid": proc.pid}
 
@@ -362,7 +362,7 @@ def save_key(body: KeyBody):
     if not name or len(key) < 20 or any(c.isspace() for c in key):
         known = " or ".join(f"{p['key_prefix']} ({p['label']})" for p in config.PROVIDERS.values())
         raise HTTPException(422, f"That does not look like an API key. It should start with {known}.")
-    new = {config.PROVIDERS[name]["key_var"]: key, "JOBBOT_PROVIDER": name}
+    new = {config.PROVIDERS[name]["key_var"]: key, "JOB_GOBLIN_PROVIDER": name}
     env = config.ROOT / ".env"
     lines = env.read_text().splitlines() if env.exists() else []
     lines = [ln for ln in lines if ln.split("=", 1)[0] not in new]
@@ -395,7 +395,7 @@ def put_settings(body: dict):
             cfg[k] = body[k]
     bak = config.CONFIG_PATH.with_suffix(".yaml.bak")
     bak.write_text(config.CONFIG_PATH.read_text())
-    config.CONFIG_PATH.write_text("# Written by the jobbot GUI. Previous version: config.yaml.bak\n"
+    config.CONFIG_PATH.write_text("# Written by the Job Goblin GUI. Previous version: config.yaml.bak\n"
                                   + yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True))
     config.load_config.cache_clear()
     return {"ok": True}

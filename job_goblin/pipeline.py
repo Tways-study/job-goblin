@@ -5,7 +5,6 @@ import logging
 from dataclasses import dataclass, field
 
 from . import config, db
-from .sources.adzuna import AdzunaSource
 from .sources.ats import AtsSource
 from .sources.jobspy_src import JobSpySource
 from .sources.jobstreet import JobStreetSource
@@ -14,7 +13,7 @@ from .sources.remoteok import RemoteOKSource
 
 log = logging.getLogger(__name__)
 
-REGISTRY = {"ats": AtsSource, "remoteok": RemoteOKSource, "adzuna": AdzunaSource,
+REGISTRY = {"ats": AtsSource, "remoteok": RemoteOKSource, 
             "jobspy": JobSpySource, "kalibrr": KalibrrSource, "jobstreet": JobStreetSource}
 
 

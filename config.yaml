@@ -28,14 +28,13 @@ exclude_title_keywords:
 include_internships: true
 
 locations:
-  - Philippines          # used for Indeed/Glassdoor/Adzuna/JobStreet/Kalibrr
+  - Philippines          # used for Indeed/Glassdoor/JobStreet/Kalibrr
   - Remote               # remote / global sources
 
 # Which sources to run (each fails independently)
 sources:
   ats: true
   remoteok: true
-  adzuna: true
   jobspy: true       # Indeed PH + Glassdoor
   jobstreet: true
   kalibrr: true
@@ -46,9 +45,6 @@ jobspy:
   location: Philippines
   hours_old: 336
   results_per_term: 15
-
-adzuna:
-  country: ph
 
 # Public ATS board slugs. Replace/extend with companies you care about.
 # Find the slug in the company's careers URL, e.g. boards.greenhouse.io/<slug>
@@ -65,7 +61,7 @@ scraping:
   delay_seconds: 2.0
   max_retries: 3
   timeout_seconds: 20
-  user_agent: "jobbot/0.1 (personal job search tool)"
+  user_agent: "job-goblin/0.1 (personal job search tool)"
 
 browser:
   profile_dir: data/browser_profile

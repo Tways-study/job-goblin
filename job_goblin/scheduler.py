@@ -1,4 +1,4 @@
-"""Optional daily scrape. `jobbot schedule` (blocking) or use a cron entry running `jobbot scrape`."""
+"""Optional daily scrape. `job-goblin schedule` (blocking) or use a cron entry running `job-goblin scrape`."""
 from __future__ import annotations
 
 import logging

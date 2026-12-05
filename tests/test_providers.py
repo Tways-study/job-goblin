@@ -4,12 +4,12 @@ from types import SimpleNamespace as NS
 import pytest
 from fastapi.testclient import TestClient
 
-from jobbot import config, db, llm, server
+from job_goblin import config, db, llm, server
 
 
 @pytest.fixture
 def meta(monkeypatch):
-    monkeypatch.setenv("JOBBOT_PROVIDER", "meta")
+    monkeypatch.setenv("JOB_GOBLIN_PROVIDER", "meta")
     monkeypatch.setenv("MODEL_API_KEY", "LLM_1_secretsecretsecret")
 
 
@@ -39,14 +39,14 @@ def test_meta_default_model(meta):
 
 
 def test_unknown_provider(monkeypatch):
-    monkeypatch.setenv("JOBBOT_PROVIDER", "openai")
-    with pytest.raises(config.ConfigError, match="JOBBOT_PROVIDER"):
+    monkeypatch.setenv("JOB_GOBLIN_PROVIDER", "openai")
+    with pytest.raises(config.ConfigError, match="JOB_GOBLIN_PROVIDER"):
         config.provider()
 
 
 def test_model_override_from_other_provider_is_refused(meta, monkeypatch):
-    monkeypatch.setenv("JOBBOT_MODEL", "claude-sonnet-5-5")
-    with pytest.raises(config.ConfigError, match="JOBBOT_MODEL"):
+    monkeypatch.setenv("JOB_GOBLIN_MODEL", "claude-sonnet-5-5")
+    with pytest.raises(config.ConfigError, match="JOB_GOBLIN_MODEL"):
         config.model_name()
 
 
@@ -67,11 +67,49 @@ def test_meta_client_never_gets_anthropic_credentials(meta, monkeypatch):
 
 
 def test_meta_request_shape(meta, api):
-    assert llm.call_json("score", "s", "u", {"type": "object"}, max_tokens=600) == {"ok": True}
+    """Meta only supports tool_choice "auto" (live API), so JSON comes from structured output."""
+    api.stop_reason, api.content = "end_turn", [NS(type="redacted_thinking"), NS(type="text", text='{"ok": true}')]
+    schema = {"type": "object"}
+    assert llm.call_json("score", "s", "u", schema, max_tokens=600) == {"ok": True}
     sent = api.sent[0]
-    assert sent["tool_choice"] == {"type": "any"}
-    assert sent["output_config"] == {"effort": "low"}
+    assert "tool_choice" not in sent and "tools" not in sent
+    assert sent["output_config"]["effort"] == "low"
+    assert sent["output_config"]["format"]["type"] == "json_schema"
     assert sent["max_tokens"] == 600 + llm.META_REASONING_HEADROOM
+
+
+@pytest.mark.parametrize("text", ["", "not json", "[1]"])
+def test_meta_unusable_json_raises(meta, api, text):
+    api.stop_reason, api.content = "end_turn", [NS(type="text", text=text)]
+    with pytest.raises(RuntimeError, match="structured result"):
+        llm.call_json("score", "s", "u", {"type": "object"})
+
+
+def test_meta_reply_missing_required_fields_raises(meta, api):
+    """Garbled keys must not pass as success (scoring would silently save 0)."""
+    api.stop_reason, api.content = "end_turn", [NS(type="text", text='{"full_nameBase": "x"}')]
+    with pytest.raises(RuntimeError, match="structured result"):
+        llm.call_json("profile", "s", "u", {"type": "object", "required": ["full_name"]})
+
+
+def test_meta_schema_is_strict(meta, api):
+    """Loose schemas let Meta drop fields or invent keys (seen live on resume extraction)."""
+    api.stop_reason, api.content = "end_turn", [NS(type="text", text='{"name": "x"}')]
+    item = {"type": "object", "properties": {"q": {"type": "string"}}}
+    schema = {"type": "object", "properties": {"name": {"type": "string"},
+                                               "items": {"type": "array", "items": item}},
+              "required": ["name"]}
+    llm.call_json("answers", "s", "u", schema)
+    sent = api.sent[0]["output_config"]["format"]["schema"]
+    assert sent["required"] == ["name", "items"] and sent["additionalProperties"] is False
+    inner = sent["properties"]["items"]["items"]
+    assert inner["required"] == ["q"] and inner["additionalProperties"] is False
+    assert schema["required"] == ["name"] and "additionalProperties" not in item  # caller's copy untouched
+
+
+def test_claude_json_uses_forced_tool(api):
+    assert llm.call_json("score", "s", "u", {"type": "object"}) == {"ok": True}
+    assert api.sent[0]["tool_choice"] == {"type": "any"} and "output_config" not in api.sent[0]
 
 
 def test_claude_request_has_no_meta_extras(api):
@@ -93,7 +131,7 @@ def test_meta_cost(meta):
 
 
 def test_meta_contributor_cost(meta, monkeypatch):
-    monkeypatch.setenv("JOBBOT_MODEL", "muse-spark-1.3-contributor")
+    monkeypatch.setenv("JOB_GOBLIN_MODEL", "muse-spark-1.3-contributor")
     assert llm.compute_cost(1_000_000, 1_000_000, 0, 0) == pytest.approx(0.30)
 
 
@@ -103,18 +141,18 @@ def test_meta_contributor_cost(meta, monkeypatch):
 ])
 def test_save_key_switches_provider(monkeypatch, tmp_path, key, var, prov):
     monkeypatch.setattr(config, "ROOT", tmp_path)
-    for name in ("ANTHROPIC_API_KEY", "MODEL_API_KEY", "JOBBOT_PROVIDER"):
+    for name in ("ANTHROPIC_API_KEY", "MODEL_API_KEY", "JOB_GOBLIN_PROVIDER"):
         monkeypatch.setenv(name, "")  # registered so the endpoint's writes are undone
     env = tmp_path / ".env"
-    env.write_text("ADZUNA_APP_ID=keep\nJOBBOT_PROVIDER=old\n")
+    env.write_text("OTHER_SETTING=keep\nJOB_GOBLIN_PROVIDER=old\n")
     r = TestClient(server.app).put("/api/settings/key", json={"key": key})
     assert r.status_code == 200
-    assert env.read_text().splitlines() == ["ADZUNA_APP_ID=keep", f"{var}={key}", f"JOBBOT_PROVIDER={prov}"]
+    assert env.read_text().splitlines() == ["OTHER_SETTING=keep", f"{var}={key}", f"JOB_GOBLIN_PROVIDER={prov}"]
     assert env.stat().st_mode & 0o777 == 0o600
     assert config.provider() == prov and config.require_api_key() == key
 
 
-@pytest.mark.parametrize("key", ["nonsense-key-that-is-long", "LLM_1", "LLM_123_abc\nJOBBOT_PROVIDER=x"])
+@pytest.mark.parametrize("key", ["nonsense-key-that-is-long", "LLM_1", "LLM_123_abc\nJOB_GOBLIN_PROVIDER=x"])
 def test_save_key_rejects_bad_keys(monkeypatch, tmp_path, key):
     monkeypatch.setattr(config, "ROOT", tmp_path)
     r = TestClient(server.app).put("/api/settings/key", json={"key": key})
@@ -123,6 +161,6 @@ def test_save_key_rejects_bad_keys(monkeypatch, tmp_path, key):
 
 def test_status_survives_mismatched_model(meta, monkeypatch, tmp_path):
     monkeypatch.setattr(db, "_engine", db.get_engine(tmp_path / "t.db"))
-    monkeypatch.setenv("JOBBOT_MODEL", "claude-sonnet-5-5")
+    monkeypatch.setenv("JOB_GOBLIN_MODEL", "claude-sonnet-5-5")
     r = TestClient(server.app).get("/api/status")
     assert r.status_code == 200 and r.json()["provider_label"] == "Meta"

@@ -3,6 +3,7 @@
 Works against Claude or Meta's Anthropic-compatible Messages API (see config.PROVIDERS)."""
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any
 
@@ -73,7 +74,7 @@ def _create(purpose: str, system: str, user: str, cached_context: str | None,
     """One request: provider-specific settings, usage log, and a clear error if cut short."""
     client = get_client()
     if config.provider() == "meta":
-        extra["output_config"] = {"effort": META_EFFORT}
+        extra["output_config"] = {**extra.get("output_config", {}), "effort": META_EFFORT}
         max_tokens += META_REASONING_HEADROOM
     resp = client.messages.create(
         model=config.model_name(),
@@ -89,19 +90,43 @@ def _create(purpose: str, system: str, user: str, cached_context: str | None,
     return resp
 
 
+def _strict(node: Any) -> Any:
+    """Copy of a schema where every object lists all its properties as required and allows no others."""
+    if isinstance(node, list):
+        return [_strict(v) for v in node]
+    if not isinstance(node, dict):
+        return node
+    out = {k: _strict(v) for k, v in node.items()}
+    if out.get("type") == "object" and "properties" in out:
+        out.update(required=list(out["properties"]), additionalProperties=False)
+    return out
+
+
 def call_json(purpose: str, system: str, user: str, schema: dict, *,
               cached_context: str | None = None, max_tokens: int = 2000) -> dict:
-    """Structured output via forced tool use. Returns the tool input dict."""
-    resp = _create(
-        purpose, system, user, cached_context, max_tokens,
-        tools=[{"name": "record", "description": "Record the structured result.",
-                "input_schema": schema}],
-        # "any" with a single tool forces it; Meta rejects a named tool choice.
-        tool_choice={"type": "any"},
-    )
-    for block in resp.content:
-        if getattr(block, "type", "") == "tool_use":
-            return dict(block.input)
+    """Structured output. Returns a dict matching the schema.
+
+    Claude: forced tool use. Meta only supports tool_choice "auto", which may skip the tool,
+    so it gets JSON-schema structured output instead."""
+    meta = config.provider() == "meta"
+    if meta:
+        extra: dict = {"output_config": {"format": {"type": "json_schema", "schema": _strict(schema)}}}
+    else:
+        extra = {"tools": [{"name": "record", "description": "Record the structured result.",
+                            "input_schema": schema}],
+                 "tool_choice": {"type": "any"}}  # one tool, so this forces it
+    resp = _create(purpose, system, user, cached_context, max_tokens, **extra)
+    if meta:
+        try:
+            data = json.loads("".join(b.text for b in resp.content if getattr(b, "type", "") == "text"))
+        except json.JSONDecodeError:
+            data = None
+        if isinstance(data, dict) and set(schema.get("required", [])) <= set(data):
+            return data
+    else:
+        for block in resp.content:
+            if getattr(block, "type", "") == "tool_use":
+                return dict(block.input)
     raise RuntimeError("The model returned no structured result")
 
 

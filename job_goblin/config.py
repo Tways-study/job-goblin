@@ -40,9 +40,9 @@ def load_config(path: str | None = None) -> dict[str, Any]:
 
 
 def provider() -> str:
-    name = os.getenv("JOBBOT_PROVIDER", "").strip().lower() or DEFAULT_PROVIDER
+    name = os.getenv("JOB_GOBLIN_PROVIDER", "").strip().lower() or DEFAULT_PROVIDER
     if name not in PROVIDERS:
-        raise ConfigError(f"JOBBOT_PROVIDER is {name!r}. Use one of: {', '.join(PROVIDERS)}.")
+        raise ConfigError(f"JOB_GOBLIN_PROVIDER is {name!r}. Use one of: {', '.join(PROVIDERS)}.")
     return name
 
 
@@ -52,13 +52,13 @@ def provider_info() -> dict[str, Any]:
 
 def model_name() -> str:
     info = provider_info()
-    model = os.getenv("JOBBOT_MODEL", "").strip()
+    model = os.getenv("JOB_GOBLIN_MODEL", "").strip()
     if not model:
         return info["default_model"]
     for other in PROVIDERS.values():
         if other is not info and model.startswith(other["model_prefix"]):
-            raise ConfigError(f"JOBBOT_MODEL is {model}, a {other['label']} model, but the provider is "
-                              f"{info['label']}. Change or remove JOBBOT_MODEL in .env.")
+            raise ConfigError(f"JOB_GOBLIN_MODEL is {model}, a {other['label']} model, but the provider is "
+                              f"{info['label']}. Change or remove JOB_GOBLIN_MODEL in .env.")
     return model
 
 
@@ -76,6 +76,6 @@ def require_api_key() -> str:
 
 def scraping_cfg() -> dict[str, Any]:
     base = {"delay_seconds": 2.0, "max_retries": 3, "timeout_seconds": 20,
-            "user_agent": "jobbot/0.1 (personal job search tool)"}
+            "user_agent": "job-goblin/0.1 (personal job search tool)"}
     base.update(load_config().get("scraping") or {})
     return base

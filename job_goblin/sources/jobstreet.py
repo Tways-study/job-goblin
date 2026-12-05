@@ -67,7 +67,7 @@ class JobStreetSource(Source):
                     resp = page.goto(url, wait_until="domcontentloaded", timeout=30000)
                     if resp is not None and resp.status in (403, 429):
                         raise RuntimeError(f"JobStreet blocked automated access (HTTP {resp.status}); "
-                                           "run `jobbot login jobstreet` once and retry")
+                                           "run `job-goblin login jobstreet` once and retry")
                     try:
                         page.wait_for_selector('[data-automation="jobTitle"]', timeout=10000)
                     except Exception:

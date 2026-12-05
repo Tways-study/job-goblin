@@ -8,7 +8,7 @@ const STATUSES = [
   ["interview", "Interview"], ["offer", "Offer"], ["rejected", "Rejected"],
 ];
 const STATUS_LABEL = Object.fromEntries(STATUSES);
-const SOURCE_LABEL = { ats: "Company boards", remoteok: "RemoteOK", adzuna: "Adzuna", jobspy: "Indeed & Glassdoor", kalibrr: "Kalibrr", jobstreet: "JobStreet",
+const SOURCE_LABEL = { ats: "Company boards", remoteok: "RemoteOK", jobspy: "Indeed & Glassdoor", kalibrr: "Kalibrr", jobstreet: "JobStreet",
   greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", indeed: "Indeed", glassdoor: "Glassdoor" };
 const SKILL_CASE = { aws: "AWS", sql: "SQL", nosql: "NoSQL", "ci/cd": "CI/CD", graphql: "GraphQL", postgresql: "PostgreSQL", mysql: "MySQL", mongodb: "MongoDB",
   "node.js": "Node.js", typescript: "TypeScript", javascript: "JavaScript", "rest apis": "REST APIs", api: "API", apis: "APIs", php: "PHP", html: "HTML", css: "CSS",
@@ -251,7 +251,6 @@ function showReport(rows) {
 }
 function friendlyError(r) {
   const e = r.error;
-  if (/ADZUNA/i.test(e)) return "Needs free Adzuna keys in .env (ADZUNA_APP_ID and ADZUNA_APP_KEY).";
   if (/403/.test(e)) return "The site blocked the request (HTTP 403). It often does this to automated visitors.";
   return e.slice(0, 220);
 }

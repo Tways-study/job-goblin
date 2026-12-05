@@ -99,5 +99,5 @@ def open_and_fill(job: Job, profile: Profile, cover_letter: str, headless: bool 
         else:
             print("Unsupported site: opened the page. Copy your cover letter from the dashboard.")
         print("REVIEW the form in the browser, then submit it yourself. "
-              "jobbot never presses Submit. Close the browser window when done.")
+              "Job Goblin never presses Submit. Close the browser window when done.")
         ctx.wait_for_event("close", timeout=0)

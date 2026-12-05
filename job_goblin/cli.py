@@ -9,7 +9,7 @@ import typer
 
 from . import config, db
 
-app = typer.Typer(help="Job & internship automation. Review-then-submit; never auto-submits.",
+app = typer.Typer(help="Job Goblin: job & internship automation. Review-then-submit; never auto-submits.",
                   no_args_is_help=True)
 
 
@@ -92,7 +92,7 @@ def apply(job_id: int, headless: bool = False, verbose: bool = False):
     with db.session() as s:
         job = s.get(Job, job_id)
         if not job:
-            _fail(RuntimeError(f"No job with id {job_id}. Run `jobbot scrape` first."))
+            _fail(RuntimeError(f"No job with id {job_id}. Run `job-goblin scrape` first."))
         try:
             profile = load_profile()
             app_row = tracker.get_or_create(s, job_id)
@@ -141,7 +141,7 @@ def gui(port: int = 8765, no_open: bool = typer.Option(False, "--no-open", help=
     if not no_open:
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
     typer.echo(f"Job Goblin is running at {url}  (Ctrl+C to stop)")
-    uvicorn.run("jobbot.server:app", host="127.0.0.1", port=port, log_level="warning")
+    uvicorn.run("job_goblin.server:app", host="127.0.0.1", port=port, log_level="warning")
 
 
 @app.command()

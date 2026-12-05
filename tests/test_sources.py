@@ -4,8 +4,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from jobbot.sources import ats, base, jobspy_src, jobstreet, kalibrr, remoteok
-from jobbot.sources.adzuna import parse_adzuna
+from job_goblin.sources import ats, base, jobspy_src, jobstreet, kalibrr, remoteok
 
 FX = Path(__file__).parent / "fixtures"
 
@@ -33,11 +32,6 @@ def test_ashby_skips_unlisted():
 def test_remoteok_filters_and_skips_legal():
     jobs = remoteok.parse_remoteok(jf("remoteok.json"))
     assert len(jobs) == 1 and jobs[0].salary_min == 50000 and jobs[0].region == "remote"
-
-
-def test_adzuna():
-    (j,) = parse_adzuna(jf("adzuna.json"))
-    assert j.company == "Pinoy Tech" and j.currency == "PHP" and j.region == "ph"
 
 
 def test_kalibrr():

@@ -10,12 +10,12 @@ import plotly.express as px
 import streamlit as st
 from sqlmodel import select
 
-from jobbot import config, db
-from jobbot.apply import tracker
-from jobbot.models import APPLICATION_STATUSES, Application, Job, UsageLog
+from job_goblin import config, db
+from job_goblin.apply import tracker
+from job_goblin.models import APPLICATION_STATUSES, Application, Job, UsageLog
 
-st.set_page_config(page_title="Job Bot", layout="wide")
-st.title("Job & Internship Bot")
+st.set_page_config(page_title="Job Goblin", layout="wide")
+st.title("Job Goblin")
 st.caption("Review-then-submit: this tool never presses Submit for you.")
 
 tab_jobs, tab_detail, tab_tracker, tab_insights, tab_settings = st.tabs(
@@ -34,7 +34,7 @@ def load_jobs() -> pd.DataFrame:
 with tab_jobs:
     df = load_jobs()
     if df.empty:
-        st.info("No jobs yet. Run `jobbot scrape` in a terminal, then refresh.")
+        st.info("No jobs yet. Run `job-goblin scrape` in a terminal, then refresh.")
     else:
         c1, c2, c3, c4 = st.columns(4)
         region = c1.selectbox("Region", ["all", "ph", "remote"])
@@ -76,8 +76,8 @@ with tab_detail:
             a = tracker.get_or_create(s, job.id)
             if st.button("Prepare application (AI)"):
                 try:
-                    from jobbot.apply import tailor
-                    from jobbot.profile import load_profile
+                    from job_goblin.apply import tailor
+                    from job_goblin.profile import load_profile
                     config.require_api_key()
                     letter, answers = tailor.prepare(job, load_profile())
                     a = tracker.save_materials(s, job.id, letter, answers)
@@ -90,7 +90,7 @@ with tab_detail:
                     st.write(f"**{q}**")
                     st.write(ans)
             if st.button("Open browser and fill form (you submit)"):
-                subprocess.Popen([sys.executable, "-m", "jobbot.cli", "apply", str(job.id)])
+                subprocess.Popen([sys.executable, "-m", "job_goblin.cli", "apply", str(job.id)])
                 st.info("Browser launching. Review the form and submit it yourself.")
 
 with tab_tracker:
@@ -109,14 +109,14 @@ with tab_tracker:
                 st.rerun()
 
 with tab_insights:
-    st.write("Run `jobbot insights` to extract skills and generate the report, then view it here.")
+    st.write("Run `job-goblin insights` to extract skills and generate the report, then view it here.")
     with db.session() as s:
         jobs = [j for j in s.exec(select(Job)).all() if j.skills]
     if not jobs:
         st.info("No skill data yet.")
     else:
         from collections import Counter
-        from jobbot.insights import demand, salary_stats, top_companies
+        from job_goblin.insights import demand, salary_stats, top_companies
         region = st.selectbox("Region ", ["all", "ph", "remote"])
         c, total = demand(jobs, region)
         top = pd.DataFrame(c.most_common(20), columns=["skill", "jobs"])

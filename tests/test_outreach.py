@@ -4,8 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import SQLModel, create_engine
 
-from jobbot import db, llm, outreach, server
-from jobbot.models import Job, Outreach, Profile
+from job_goblin import db, llm, outreach, server
+from job_goblin.models import Job, Outreach, Profile
 
 
 @pytest.fixture()

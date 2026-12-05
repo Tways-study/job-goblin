@@ -2,7 +2,7 @@
 
 > Hunts the listings. You click Submit.
 
-*(Job # Job & Internship Automation internship automation. The command-line tool is still called `jobbot`.)*
+*(The package and command are called `job-goblin`; Python code imports it as `job_goblin`.)*
 
 ## Why I built this
 
@@ -23,7 +23,7 @@ Finds tech jobs/internships (Philippines first, then remote/global), scores them
 an AI model (Claude or Meta, see Setup), shows market skill insights, and prepares applications in a
 **review-then-submit** flow. The code never clicks Submit; you do. No LinkedIn.
 
-Sources: Indeed PH + Glassdoor (python-jobspy), JobStreet PH, Kalibrr, Adzuna PH, RemoteOK,
+Sources: Indeed PH + Glassdoor (python-jobspy), JobStreet PH, Kalibrr, RemoteOK,
 Greenhouse/Lever/Ashby public boards. Each source fails independently.
 
 ## Setup
@@ -34,7 +34,7 @@ python3 -m venv .venv          # or: uv venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt   # (uv pip install -r requirements.txt)
 playwright install chromium
-cp .env.example .env           # add your AI key (below) and optional ADZUNA_APP_ID / ADZUNA_APP_KEY
+cp .env.example .env           # add your AI key (below)
 mkdir -p data && cp /path/to/your_resume.pdf data/resume.pdf
 ```
 
@@ -43,32 +43,32 @@ mkdir -p data && cp /path/to/your_resume.pdf data/resume.pdf
 | Provider | `.env` settings | Default model |
 |---|---|---|
 | Claude (default) | `ANTHROPIC_API_KEY=` | `claude-sonnet-5-5` |
-| Meta Model API | `JOBBOT_PROVIDER=meta` and `MODEL_API_KEY=` | `muse-spark-1.3` |
+| Meta Model API | `JOB_GOBLIN_PROVIDER=meta` and `MODEL_API_KEY=` | `muse-spark-1.3` |
 
-`.env.example` starts on Meta; to use Claude, set `JOBBOT_PROVIDER=anthropic` (or remove the line).
+`.env.example` starts on Meta; to use Claude, set `JOB_GOBLIN_PROVIDER=anthropic` (or remove the line).
 Saving a key in the app's Profile screen also switches to that provider. Your resume text, job
-text and outreach details are sent to the active provider. `JOBBOT_MODEL` overrides the model;
+text and outreach details are sent to the active provider. `JOB_GOBLIN_MODEL` overrides the model;
 `muse-spark-1.3-contributor` costs much less but lets Meta train on what you send.
 
 Edit `config.yaml`: target roles, keywords, excluded titles, enabled sources, ATS board slugs, top-N for scoring.
 
 ### First manual login (JobStreet / Kalibrr)
 ```bash
-jobbot login jobstreet     # opens the automation browser; log in, then close it
-jobbot login kalibrr
+job-goblin login jobstreet     # opens the automation browser; log in, then close it
+job-goblin login kalibrr
 ```
 The session lives in `data/browser_profile` (gitignored). JobStreet blocks plain HTTP and may still
 block headless access; if so the source logs a warning and the run continues.
 
 ## Usage
 ```bash
-jobbot scrape --limit 20      # fetch, dedupe, store in data/jobs.db
-jobbot score                  # keyword prefilter, then the model scores the top N
-jobbot insights               # skill extraction + demand/gap + AI summary
-jobbot apply <job_id>         # opens browser, fills Greenhouse/Lever/Ashby, STOPS for you to submit
-jobbot gui                    # the app: opens http://127.0.0.1:8765 (Today, Jobs, Pipeline, Insights, Profile)
-jobbot dashboard              # older Streamlit UI, kept for reference
-jobbot schedule               # optional daily scrape
+job-goblin scrape --limit 20      # fetch, dedupe, store in data/jobs.db
+job-goblin score                  # keyword prefilter, then the model scores the top N
+job-goblin insights               # skill extraction + demand/gap + AI summary
+job-goblin apply <job_id>         # opens browser, fills Greenhouse/Lever/Ashby, STOPS for you to submit
+job-goblin gui                    # the app: opens http://127.0.0.1:8765 (Today, Jobs, Pipeline, Insights, Profile)
+job-goblin dashboard              # older Streamlit UI, kept for reference
+job-goblin schedule               # optional daily scrape
 pytest                        # tests (AI calls mocked)
 ```
 Score/insights/apply need an API key for the active provider and `data/resume.pdf`; otherwise they exit with a clear message.
@@ -77,7 +77,7 @@ Cost: prefilter before any AI call, per-job skill caching, prompt caching on sys
 
 ## The GUI
 
-`jobbot gui` starts a local web app (FastAPI + a plain HTML/CSS/JS frontend, no build step) bound to
+`job-goblin gui` starts a local web app (FastAPI + a plain HTML/CSS/JS frontend, no build step) bound to
 127.0.0.1 only. Everything you can do in the CLI is there: find jobs, score them, read the market
 insights, prepare a cover letter, and open the review-then-submit browser. You can also upload your
 resume, paste your API key (saved to `.env`), and edit your search (saved to `config.yaml`, previous

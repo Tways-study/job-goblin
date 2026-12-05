@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "jobbot"
+name = "job-goblin"
 version = "0.1.0"
 description = "Job & internship finder, scorer and review-then-submit application helper"
 requires-python = ">=3.12"
@@ -17,13 +17,13 @@ dependencies = [
 dev = ["pytest"]
 
 [project.scripts]
-jobbot = "jobbot.cli:app"
+job-goblin = "job_goblin.cli:app"
 
 [tool.setuptools.packages.find]
-include = ["jobbot*"]
+include = ["job_goblin*"]
 
 [tool.setuptools.package-data]
-jobbot = ["web/*"]
+job_goblin = ["web/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

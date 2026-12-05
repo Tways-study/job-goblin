@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 from sqlmodel import select
 
-from jobbot import config, db, insights, llm, matching, pipeline, profile
-from jobbot.apply import filler
-from jobbot.models import Job, JobIn, Profile
+from job_goblin import config, db, insights, llm, matching, pipeline, profile
+from job_goblin.apply import filler
+from job_goblin.models import Job, JobIn, Profile
 
 CFG = {"target_roles": ["software engineer", "backend developer"], "keywords": ["python"],
        "exclude_title_keywords": ["sales"], "include_internships": True}
@@ -136,7 +136,7 @@ def test_filler_urls_and_names():
 
 # ---- internships ----
 def test_search_terms_add_internship_variants_interleaved():
-    from jobbot.sources.base import search_terms
+    from job_goblin.sources.base import search_terms
     t = search_terms({"target_roles": ["backend developer", "frontend developer"], "include_internships": True})
     assert "backend developer intern" in t and "OJT developer" in t
     assert any("intern" in x for x in t[:4]), "internships must appear within the first four terms"
@@ -144,13 +144,13 @@ def test_search_terms_add_internship_variants_interleaved():
 
 
 def test_search_terms_internships_off_keeps_roles_only():
-    from jobbot.sources.base import search_terms
+    from job_goblin.sources.base import search_terms
     assert search_terms({"target_roles": ["backend developer"], "include_internships": False}) == ["backend developer"]
 
 
 def test_apply_limit_reserves_room_for_internships():
-    from jobbot.models import JobIn
-    from jobbot.sources.base import apply_limit
+    from job_goblin.models import JobIn
+    from job_goblin.sources.base import apply_limit
     mk = lambda i, title: JobIn(source="x", title=title, company=f"c{i}", url="u")
     jobs = [mk(i, "Software Engineer") for i in range(30)] + [mk(100 + i, "Software Engineering Intern") for i in range(6)]
     out = apply_limit(jobs, 10, {"include_internships": True})
