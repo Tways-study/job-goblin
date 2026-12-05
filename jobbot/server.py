@@ -1,6 +1,6 @@
 """Local GUI backend: a thin FastAPI layer over the same modules the CLI uses.
 
-Binds to 127.0.0.1 only. Long jobs (scrape, score, insights, Claude calls) run in background
+Binds to 127.0.0.1 only. Long jobs (scrape, score, insights, AI calls) run in background
 threads and are polled through /api/tasks/{id}. Nothing here ever presses Submit on an application.
 """
 from __future__ import annotations
@@ -101,19 +101,33 @@ def _iso(d: datetime | None) -> str | None:
 
 
 def try_profile() -> Optional[Profile]:
-    """The cached profile, never calling Claude."""
+    """The cached profile, never calling the model."""
     if config.PROFILE_PATH.exists():
         return Profile(**json.loads(config.PROFILE_PATH.read_text()))
     return None
 
 
-def has_key() -> bool:
-    return bool(os.getenv("ANTHROPIC_API_KEY", "").strip())
-
-
 def need_key() -> None:
-    if not has_key():
-        raise HTTPException(400, "Add your Anthropic API key in Settings first.")
+    try:
+        config.model_name()  # also rejects a bad JOBBOT_PROVIDER / JOBBOT_MODEL
+        ok = config.has_key()
+    except config.ConfigError as e:
+        raise HTTPException(400, str(e))
+    if not ok:
+        raise HTTPException(400, f"Add your {config.provider_info()['label']} API key in Settings first.")
+
+
+def _ai_status() -> dict:
+    """Never raises: a bad setting must not take down the whole GUI."""
+    try:
+        info = config.provider_info()
+    except config.ConfigError:
+        return {"has_key": False, "provider_label": "AI", "model": "check JOBBOT_PROVIDER in .env"}
+    try:
+        model = config.model_name()
+    except config.ConfigError:
+        model = "check JOBBOT_MODEL in .env"
+    return {"has_key": config.has_key(), "provider_label": info["label"], "model": model}
 
 
 def _salary(j: Job) -> str:
@@ -150,8 +164,8 @@ def status():
         by_status = dict(s.exec(select(Application.status, func.count()).group_by(Application.status)).all())
         calls, cost = s.exec(select(func.count(), func.coalesce(func.sum(UsageLog.cost_usd), 0.0))
                              .select_from(UsageLog)).one()
-    return {"has_key": has_key(), "has_resume": config.RESUME_PATH.exists(), "has_profile": prof is not None,
-            "model": config.model_name(), "min_score": _min_score(),
+    return {**_ai_status(), "has_resume": config.RESUME_PATH.exists(), "has_profile": prof is not None,
+            "min_score": _min_score(),
             "profile": ({"name": prof.full_name, "headline": prof.headline, "skills": prof.skills,
                          "years": prof.years_experience, "location": prof.location,
                          "education": prof.education} if prof else None),
@@ -342,15 +356,21 @@ class KeyBody(BaseModel):
 
 @app.put("/api/settings/key")
 def save_key(body: KeyBody):
+    """Save a key and switch to the provider it belongs to (told apart by its prefix)."""
     key = body.key.strip()
-    if not key.startswith("sk-ant-") or len(key) < 20:
-        raise HTTPException(422, "That does not look like an Anthropic API key (it starts with sk-ant-).")
+    name = next((n for n, p in config.PROVIDERS.items() if key.startswith(p["key_prefix"])), None)
+    if not name or len(key) < 20 or any(c.isspace() for c in key):
+        known = " or ".join(f"{p['key_prefix']} ({p['label']})" for p in config.PROVIDERS.values())
+        raise HTTPException(422, f"That does not look like an API key. It should start with {known}.")
+    new = {config.PROVIDERS[name]["key_var"]: key, "JOBBOT_PROVIDER": name}
     env = config.ROOT / ".env"
     lines = env.read_text().splitlines() if env.exists() else []
-    lines = [ln for ln in lines if not ln.startswith("ANTHROPIC_API_KEY=")] + [f"ANTHROPIC_API_KEY={key}"]
-    env.write_text("\n".join(lines) + "\n")
+    lines = [ln for ln in lines if ln.split("=", 1)[0] not in new]
+    lines += [f"{k}={v}" for k, v in new.items()]
+    env.touch(mode=0o600)
     env.chmod(0o600)
-    os.environ["ANTHROPIC_API_KEY"] = key
+    env.write_text("\n".join(lines) + "\n")
+    os.environ.update(new)
     llm._client = None
     return {"has_key": True}
 

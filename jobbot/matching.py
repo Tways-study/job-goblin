@@ -1,4 +1,4 @@
-"""Stage 1: free keyword prefilter. Stage 2: Claude scores only the top N (structured JSON)."""
+"""Stage 1: free keyword prefilter. Stage 2: the model scores only the top N (structured JSON)."""
 from __future__ import annotations
 
 import json

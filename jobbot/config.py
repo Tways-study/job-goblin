@@ -15,7 +15,14 @@ DB_PATH = DATA_DIR / "jobs.db"
 RESUME_PATH = DATA_DIR / "resume.pdf"
 PROFILE_PATH = DATA_DIR / "profile.json"
 CONFIG_PATH = ROOT / "config.yaml"
-DEFAULT_MODEL = "claude-sonnet-5-5"
+DEFAULT_PROVIDER = "anthropic"
+PROVIDERS: dict[str, dict[str, Any]] = {
+    "anthropic": {"label": "Claude", "key_var": "ANTHROPIC_API_KEY", "key_prefix": "sk-ant-",
+                  "default_model": "claude-sonnet-5-5", "model_prefix": "claude-", "base_url": None},
+    "meta": {"label": "Meta", "key_var": "MODEL_API_KEY", "key_prefix": "LLM_",
+             "default_model": "muse-spark-1.3", "model_prefix": "muse-",
+             "base_url": "https://api.meta.ai"},  # no /v1: the Anthropic SDK appends it
+}
 
 load_dotenv(ROOT / ".env")
 
@@ -32,16 +39,38 @@ def load_config(path: str | None = None) -> dict[str, Any]:
     return yaml.safe_load(p.read_text()) or {}
 
 
+def provider() -> str:
+    name = os.getenv("JOBBOT_PROVIDER", "").strip().lower() or DEFAULT_PROVIDER
+    if name not in PROVIDERS:
+        raise ConfigError(f"JOBBOT_PROVIDER is {name!r}. Use one of: {', '.join(PROVIDERS)}.")
+    return name
+
+
+def provider_info() -> dict[str, Any]:
+    return PROVIDERS[provider()]
+
+
 def model_name() -> str:
-    return os.getenv("JOBBOT_MODEL", DEFAULT_MODEL)
+    info = provider_info()
+    model = os.getenv("JOBBOT_MODEL", "").strip()
+    if not model:
+        return info["default_model"]
+    for other in PROVIDERS.values():
+        if other is not info and model.startswith(other["model_prefix"]):
+            raise ConfigError(f"JOBBOT_MODEL is {model}, a {other['label']} model, but the provider is "
+                              f"{info['label']}. Change or remove JOBBOT_MODEL in .env.")
+    return model
 
 
-def require_anthropic_key() -> str:
-    key = os.getenv("ANTHROPIC_API_KEY", "").strip()
+def has_key() -> bool:
+    return bool(os.getenv(provider_info()["key_var"], "").strip())
+
+
+def require_api_key() -> str:
+    var = provider_info()["key_var"]
+    key = os.getenv(var, "").strip()
     if not key:
-        raise ConfigError(
-            "ANTHROPIC_API_KEY is not set. Copy .env.example to .env and add your key."
-        )
+        raise ConfigError(f"{var} is not set. Copy .env.example to .env and add your key.")
     return key
 
 

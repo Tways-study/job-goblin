@@ -1,4 +1,4 @@
-"""Claude: tailored cover letter + answers to common screening questions."""
+"""AI: tailored cover letter + answers to common screening questions."""
 from __future__ import annotations
 
 import json

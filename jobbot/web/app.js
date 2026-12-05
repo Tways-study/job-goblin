@@ -84,6 +84,9 @@ function toast(msg, bad = false) {
 }
 
 // ---------------------------------------------------------------- state
+// Name of the active AI provider ("Claude" or "Meta"), as reported by /api/status.
+const ai = () => S.status?.provider_label || "AI";
+const needKeyMsg = () => `Add your ${ai()} API key first.`;
 const S = {
   status: null, jobs: [], outreach: [], settings: null, route: "today",
   f: { q: "", region: "all", intern: false, min: 0, source: "all", sort: "match" },
@@ -184,7 +187,7 @@ function renderChrome() {
       counts[k] ? h("span.count", {}, counts[k]) : null)));
   const dot = (ok) => h("span.dot", { class: ok ? "ok" : "bad" });
   $("#side-foot").replaceChildren(h("div.foot-card", {},
-    h("div", {}, dot(st.has_key), st.has_key ? "Claude connected" : "No API key"),
+    h("div", {}, dot(st.has_key), st.has_key ? `${ai()} connected` : "No API key"),
     h("div", {}, dot(st.has_profile), st.has_profile ? "Resume read" : "No resume yet"),
     h("div.mono", { style: "font-size:12px;margin-top:4px" }, `AI spend $${st.usage.cost_usd.toFixed(2)}`)));
   const r = ROUTES[S.route];
@@ -225,7 +228,7 @@ function doScrape() {
   });
 }
 function doScore() {
-  if (!S.status.has_key) { toast("Add your Anthropic API key first."); location.hash = "#/profile"; return; }
+  if (!S.status.has_key) { toast(needKeyMsg()); location.hash = "#/profile"; return; }
   if (!S.status.has_profile) { toast("Upload your resume first so jobs can be scored against it.", true); location.hash = "#/profile"; return; }
   return runTask("Scoring matches…", () => api("POST", "/score"), async (r) => {
     await refreshAll(); toast(r.scored ? `Scored ${r.scored} jobs.` : "Nothing new to score.");
@@ -333,9 +336,9 @@ function nextUp() {
   const due = st.outreach?.due || 0;
   if (due) return { title: "Follow up today", body: `${due} ${due === 1 ? "person is" : "people are"} waiting on a follow-up from you. A short, friendly nudge is often what gets the reply.`, action: h("a.btn.accent", { href: "#/outreach" }, "Open outreach") };
   if (!st.jobs.total) return { title: "Find your first roles", body: "Pulls from company boards, RemoteOK, Indeed, Kalibrr and more. Internships are included.", action: h("button.btn.accent", { type: "button", onclick: doScrape }, "Find new jobs") };
-  if (!st.has_key) return { title: "Connect Claude", body: "Needed to score jobs and write cover letters. Your key stays on this computer.", action: h("a.btn.accent", { href: "#/profile" }, "Add API key") };
-  if (!st.has_profile) return { title: "Add your resume", body: "A PDF is enough. Claude reads it once so every job can be scored against you.", action: h("a.btn.accent", { href: "#/profile" }, "Upload resume") };
-  if (!st.jobs.scored) return { title: "Score your matches", body: "Claude rates each role from 0 to 100 against your resume.", action: h("button.btn.accent", { type: "button", onclick: doScore }, "Score matches") };
+  if (!st.has_key) return { title: `Connect ${ai()}`, body: "Needed to score jobs and write cover letters. Your key stays on this computer.", action: h("a.btn.accent", { href: "#/profile" }, "Add API key") };
+  if (!st.has_profile) return { title: "Add your resume", body: `A PDF is enough. ${ai()} reads it once so every job can be scored against you.`, action: h("a.btn.accent", { href: "#/profile" }, "Upload resume") };
+  if (!st.jobs.scored) return { title: "Score your matches", body: `${ai()} rates each role from 0 to 100 against your resume.`, action: h("button.btn.accent", { type: "button", onclick: doScore }, "Score matches") };
   if (top) return { title: "Apply to your best match", body: `${top.title} at ${top.company} scores ${top.score}.`, action: h("button.btn.accent", { type: "button", onclick: () => openJob(top.id) }, "Review it") };
   return { title: "You’re caught up", body: "Everything that fits is already in your pipeline. Check back after the next search.", action: h("button.btn", { type: "button", onclick: doScrape }, "Search again") };
 }
@@ -472,13 +475,13 @@ async function viewInsights() {
   try { r = await api("GET", "/insights"); } catch (e) { main.replaceChildren(h("div.empty", {}, h("h3", {}, "Could not load insights"), h("p", {}, e.message))); return; }
   if (S.route !== "insights") return;
   const refresh = () => {
-    if (!S.status.has_key) { toast("Add your Anthropic API key first.", true); location.hash = "#/profile"; return; }
+    if (!S.status.has_key) { toast(needKeyMsg(), true); location.hash = "#/profile"; return; }
     if (!S.status.has_profile) { toast("Upload your resume first.", true); location.hash = "#/profile"; return; }
     runTask("Analysing the market…", () => api("POST", "/insights/refresh"), async () => { await loadStatus(); render(); toast("Analysis updated."); });
   };
   if (!r.extracted) {
     main.replaceChildren(h("div.empty", {}, h("h3", {}, "No market data yet"),
-      h("p", {}, "Claude reads each posting once, pulls out the skills it asks for, and compares them with your resume. Collect some jobs first, then run the analysis."),
+      h("p", {}, `${ai()} reads each posting once, pulls out the skills it asks for, and compares them with your resume. Collect some jobs first, then run the analysis.`),
       h("div.actions", {}, h("button.btn", { type: "button", onclick: doScrape }, "Find new jobs"), h("button.btn.accent", { type: "button", onclick: refresh }, "Analyse the market"))));
     return;
   }
@@ -508,7 +511,7 @@ async function viewInsights() {
       h("div.grid", {},
         h("section.card", {}, h("div.card-head", {}, h("h2", {}, "What to do about it"),
           r.summary_at ? h("p", {}, `Written ${ago(r.summary_at)}`) : null),
-          r.summary ? mdLite(r.summary) : h("p.note", {}, "Press “Refresh analysis” for Claude's advice on what to learn next and which roles fit you now.")),
+          r.summary ? mdLite(r.summary) : h("p.note", {}, `Press “Refresh analysis” for ${ai()}'s advice on what to learn next and which roles fit you now.`)),
         h("section.card", {}, h("div.card-head", {}, h("h2", {}, "Hiring most")),
           h("div.list-rows", {}, r.companies.slice(0, 6).map(([c, n]) => h("div.row", {}, h("span", {}, c), h("span.mono", {}, n))))))));
 }
@@ -540,7 +543,7 @@ async function viewProfile() {
   }
   const readResume = () => runTask("Reading resume…", () => api("POST", "/profile/build"), async (r) => { await loadStatus(); render(); toast(`Found ${r.skills} skills.`); });
 
-  const keyInput = h("input", { type: "password", id: "key", placeholder: st.has_key ? "Key saved. Paste a new one to replace it" : "sk-ant-…", autocomplete: "off", "aria-label": "Anthropic API key" });
+  const keyInput = h("input", { type: "password", id: "key", placeholder: st.has_key ? "Key saved. Paste a new one to replace it" : "sk-ant-… or LLM_…", autocomplete: "off", "aria-label": "AI API key" });
   const saveKey = async () => {
     try { await api("PUT", "/settings/key", { key: keyInput.value }); keyInput.value = ""; toast("API key saved."); await loadStatus(); render(); }
     catch (e) { toast(e.message, true); }
@@ -563,11 +566,11 @@ async function viewProfile() {
             h("span.note", {}, [p.location, p.years ? `${p.years} yrs experience` : ""].filter(Boolean).join(" · "))) : null,
           drop, file,
           st.has_resume && st.has_key ? h("div.actions", { style: "margin-top:12px" }, h("button.btn.small", { type: "button", onclick: readResume }, icon("spark"), p ? "Read it again" : "Read resume")) : null,
-          p?.skills?.length ? h("div", { style: "margin-top:18px" }, h("div.label", { style: "margin-bottom:8px" }, "Skills Claude found (edit freely)"),
+          p?.skills?.length ? h("div", { style: "margin-top:18px" }, h("div.label", { style: "margin-bottom:8px" }, `Skills ${ai()} found (edit freely)`),
             tagInput(p.skills, async (v) => { try { await api("PATCH", "/profile", { skills: v }); } catch (e) { toast(e.message, true); } }, "Add a skill")) : null),
-        h("section.card", {}, h("div.card-head", {}, h("h2", {}, "Claude API key"),
+        h("section.card", {}, h("div.card-head", {}, h("h2", {}, "AI API key"),
           h("span.chip", { class: st.has_key ? "accent" : "bad" }, st.has_key ? "Connected" : "Missing")),
-          h("p.note", { style: "margin-bottom:12px" }, `Used for scoring, cover letters and insights (model ${st.model}). Stored in .env on this computer only.`),
+          h("p.note", { style: "margin-bottom:12px" }, `Used for scoring, cover letters and insights (${ai()}, model ${st.model}). Your resume and job text are sent to that provider. A Claude (sk-ant-) or Meta (LLM_) key works; saving one switches to it. Stored in .env on this computer only.`),
           h("div.actions", {}, h("div", { style: "flex:1 1 240px" }, keyInput), h("button.btn.primary", { type: "button", onclick: saveKey }, "Save key"))),
         h("section.card", {}, h("div.card-head", {}, h("h2", {}, "AI usage"), h("p.mono", {}, `$${st.usage.cost_usd.toFixed(2)} · ${st.usage.calls} calls`)),
           usage.length ? h("div.list-rows", {}, usage.map(u => h("div.row", {}, h("span", {}, u.purpose), h("span.mono", {}, `${u.calls} · $${u.cost_usd.toFixed(3)}`)))) : h("p.note", {}, "Nothing yet."))),
@@ -608,15 +611,15 @@ async function openJob(id) {
 
 function drawJob(j) {
   const a = j.application;
-  const letter = h("textarea", { rows: 12, "aria-label": "Cover letter", placeholder: "Press “Prepare application” and Claude drafts a letter from your resume." }, a?.cover_letter || "");
+  const letter = h("textarea", { rows: 12, "aria-label": "Cover letter", placeholder: `Press “Prepare application” and ${ai()} drafts a letter from your resume.` }, a?.cover_letter || "");
   const notes = h("textarea", { rows: 3, "aria-label": "Notes", placeholder: "Contacts, deadlines, how the call went…" }, a?.notes || "");
   const save = async (body, msg) => { try { await api("PATCH", `/jobs/${j.id}/application`, body); toast(msg); await refreshAll(); } catch (e) { toast(e.message, true); } };
 
   const prepare = h("button.btn.accent", { type: "button", onclick: (e) => {
-    if (!S.status.has_key) { toast("Add your Anthropic API key first.", true); drawer.close(); location.hash = "#/profile"; return; }
+    if (!S.status.has_key) { toast(needKeyMsg(), true); drawer.close(); location.hash = "#/profile"; return; }
     if (!S.status.has_profile) { toast("Upload your resume first.", true); drawer.close(); location.hash = "#/profile"; return; }
     runTask("Writing application…", () => api("POST", `/jobs/${j.id}/prepare`), async () => { await refreshAll(); toast("Cover letter and answers are ready."); openJob(j.id); });
-  } }, icon("spark"), a?.cover_letter ? "Rewrite with Claude" : "Prepare application");
+  } }, icon("spark"), a?.cover_letter ? `Rewrite with ${ai()}` : "Prepare application");
 
   const fill = h("button.btn", { type: "button", "aria-disabled": a?.cover_letter ? null : "true", onclick: async () => {
     if (!a?.cover_letter) { toast("Press “Prepare application” first, so there is a cover letter to fill in."); return; }
@@ -639,7 +642,7 @@ function drawJob(j) {
     h("div.drawer-body", {},
       h("section", {}, h("h2", {}, "Why it fits"),
         j.reasons.length ? h("ul.bullets", {}, j.reasons.map(r => h("li", {}, icon("check"), h("span", {}, r))))
-          : h("p.note", {}, j.score == null ? "Not scored yet. Use “Score matches” at the top of the page." : "No notes from Claude for this one.")),
+          : h("p.note", {}, j.score == null ? "Not scored yet. Use “Score matches” at the top of the page." : `No notes from ${ai()} for this one.`)),
       j.missing.length ? h("section", {}, h("h2", {}, "Skills to brush up on"), h("div.chips", {}, j.missing.map(m => h("span.chip.warn", {}, skillName(m))))) : null,
       h("section", {}, h("h2", {}, "Cover letter"), letter,
         h("div.actions", { style: "margin-top:10px" },
@@ -697,7 +700,7 @@ function viewOutreach() {
     items.length ? h("span.note", {}, `${items.length} ${items.length === 1 ? "person" : "people"} tracked`) : null));
   if (!items.length) {
     main.append(h("div.empty", {}, h("h3", {}, "No outreach yet"),
-      h("p", {}, "Many internships are filled before they are posted. Add a recruiter, hiring manager or engineer you want to reach, and Claude drafts the call script, the voicemail and the email."),
+      h("p", {}, `Many internships are filled before they are posted. Add a recruiter, hiring manager or engineer you want to reach, and ${ai()} drafts the call script, the voicemail and the email.`),
       h("button.btn.accent", { type: "button", onclick: () => newOutreach() }, "Add your first contact")));
   } else {
     const groups = [
@@ -776,7 +779,7 @@ function drawOutreach(o) {
   } }, label);
 
   const text = (key, rows, ph) => h("textarea", { rows, placeholder: ph, "aria-label": key.replace(/_/g, " "), value: o[key] });
-  const t = { call_script: text("call_script", 11, "Your call script appears here. Press “Write with Claude”, or write your own."),
+  const t = { call_script: text("call_script", 11, `Your call script appears here. Press “Write with ${ai()}”, or write your own.`),
     voicemail: text("voicemail", 5, "A voicemail under 30 seconds."), email_subject: h("input", { type: "text", value: o.email_subject, "aria-label": "Email subject", placeholder: "Subject" }),
     email_body: text("email_body", 8, "A short email."), linkedin_note: text("linkedin_note", 3, "A connection note, 300 characters or fewer."),
     follow_up_text: text("follow_up_text", 4, "A follow-up to send a few days later.") };
@@ -791,10 +794,10 @@ function drawOutreach(o) {
   const notes = h("textarea", { rows: 4, "aria-label": "Notes", value: o.notes, placeholder: "What they said, names to ask for, best time to call…" });
 
   const gen = h("button.btn.accent", { type: "button", onclick: () => {
-    if (!S.status.has_key) { toast("Add your Anthropic API key first.", true); drawer.close(); location.hash = "#/profile"; return; }
+    if (!S.status.has_key) { toast(needKeyMsg(), true); drawer.close(); location.hash = "#/profile"; return; }
     if (!S.status.has_profile) { toast("Upload your resume first.", true); drawer.close(); location.hash = "#/profile"; return; }
     runTask("Writing outreach…", () => api("POST", `/outreach/${o.id}/generate`), async () => { await loadOutreach(); openOutreach(o.id); toast("Drafts ready. Read them aloud once before you use them."); });
-  } }, icon("spark"), o.call_script ? "Rewrite with Claude" : "Write with Claude");
+  } }, icon("spark"), o.call_script ? `Rewrite with ${ai()}` : `Write with ${ai()}`);
 
   let armed = false, armTimer;
   const del = h("button.btn.small.quiet", { type: "button", style: "color:var(--danger)", onclick: async (e) => {

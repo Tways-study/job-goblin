@@ -13,7 +13,7 @@ def client(tmp_path, monkeypatch):
     eng = create_engine(f"sqlite:///{tmp_path/'t.db'}")
     SQLModel.metadata.create_all(eng)
     monkeypatch.setattr(db, "_engine", eng)
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)  # MODEL_API_KEY: see conftest.py
     monkeypatch.setattr(server, "try_profile", lambda: Profile(full_name="A", skills=["python"]))
     with db.session() as s:
         s.add(Job(hash="h1", source="x", title="Backend Intern", company="Acme", url="https://a.example",

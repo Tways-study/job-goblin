@@ -1,4 +1,4 @@
-"""Resume PDF -> Claude -> cached data/profile.json."""
+"""Resume PDF -> AI model -> cached data/profile.json."""
 from __future__ import annotations
 
 import json

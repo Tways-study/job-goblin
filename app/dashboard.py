@@ -74,11 +74,11 @@ with tab_detail:
             with st.expander("Description"):
                 st.text(job.description[:6000])
             a = tracker.get_or_create(s, job.id)
-            if st.button("Prepare application (Claude)"):
+            if st.button("Prepare application (AI)"):
                 try:
                     from jobbot.apply import tailor
                     from jobbot.profile import load_profile
-                    config.require_anthropic_key()
+                    config.require_api_key()
                     letter, answers = tailor.prepare(job, load_profile())
                     a = tracker.save_materials(s, job.id, letter, answers)
                     st.success("Materials prepared.")
@@ -128,9 +128,11 @@ with tab_insights:
         st.json(salary_stats(jobs))
 
 with tab_settings:
-    st.write(f"Model: `{config.model_name()}`")
-    st.write(f"Resume present: {config.RESUME_PATH.exists()} | API key set: "
-             f"{bool(__import__('os').getenv('ANTHROPIC_API_KEY'))}")
+    try:
+        st.write(f"Provider: {config.provider_info()['label']} | Model: `{config.model_name()}`")
+        st.write(f"Resume present: {config.RESUME_PATH.exists()} | API key set: {config.has_key()}")
+    except config.ConfigError as e:
+        st.error(str(e))
     with db.session() as s:
         logs = s.exec(select(UsageLog)).all()
     if logs:
@@ -139,4 +141,4 @@ with tab_settings:
         st.dataframe(ldf.groupby("purpose")[["input_tokens", "output_tokens", "cache_read_tokens",
                                              "cache_write_tokens", "cost_usd"]].sum())
     else:
-        st.info("No Claude usage logged yet.")
+        st.info("No AI usage logged yet.")

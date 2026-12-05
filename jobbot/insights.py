@@ -1,4 +1,4 @@
-"""Skill demand, gap vs. your profile, salary stats, hiring companies, Claude summary."""
+"""Skill demand, gap vs. your profile, salary stats, hiring companies, AI summary."""
 from __future__ import annotations
 
 import json
@@ -32,7 +32,7 @@ def norm_skill(s: str) -> str:
 
 
 def extract_skills(s: Session, max_jobs: int = 50) -> int:
-    """Claude skill extraction, cached on the job row (never re-extracted)."""
+    """Model skill extraction, cached on the job row (never re-extracted)."""
     jobs = s.exec(select(Job).where(Job.skills == None).order_by(Job.score.desc())).all()  # noqa: E711
     n = 0
     for j in jobs[:max_jobs]:

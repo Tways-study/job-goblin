@@ -115,7 +115,7 @@ def test_missing_resume_clear_message(tmp_path, monkeypatch):
 def test_missing_api_key(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     with pytest.raises(config.ConfigError, match="ANTHROPIC_API_KEY"):
-        config.require_anthropic_key()
+        config.require_api_key()
 
 
 def test_cost_math():

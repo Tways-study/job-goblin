@@ -46,14 +46,14 @@ def scrape(limit: Optional[int] = typer.Option(None, help="Max jobs per source")
 
 
 @app.command()
-def score(top: Optional[int] = typer.Option(None, help="Max jobs to send to Claude"),
+def score(top: Optional[int] = typer.Option(None, help="Max jobs to send to the AI model"),
           rescore: bool = False, verbose: bool = False):
-    """Prefilter new jobs by keywords, then have Claude score the top N against your resume."""
+    """Prefilter new jobs by keywords, then have the AI model score the top N against your resume."""
     _setup(verbose)
     from .matching import score_new_jobs
     from .profile import load_profile
     try:
-        config.require_anthropic_key()
+        config.require_api_key()
         profile = load_profile()
         with db.session() as s:
             n = score_new_jobs(s, profile, config.load_config(), top, rescore)
@@ -69,7 +69,7 @@ def insights(days: int = 30, verbose: bool = False):
     from .insights import run_insights
     from .profile import load_profile
     try:
-        config.require_anthropic_key()
+        config.require_api_key()
         profile = load_profile()
         with db.session() as s:
             report = run_insights(s, profile, days)
@@ -97,7 +97,7 @@ def apply(job_id: int, headless: bool = False, verbose: bool = False):
             profile = load_profile()
             app_row = tracker.get_or_create(s, job_id)
             if not app_row.cover_letter:
-                config.require_anthropic_key()
+                config.require_api_key()
                 letter, answers = tailor.prepare(job, profile)
                 app_row = tracker.save_materials(s, job_id, letter, answers)
             filler.open_and_fill(job, profile, app_row.cover_letter, headless=headless)

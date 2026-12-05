@@ -1,4 +1,4 @@
-"""Cold outreach: Claude drafts a call script, voicemail, email, LinkedIn note and follow-up.
+"""Cold outreach: the model drafts a call script, voicemail, email, LinkedIn note and follow-up.
 
 The user finds the person and does the calling/sending. Nothing here dials, emails or scrapes
 anything about individuals; contact details are typed in by the user.
