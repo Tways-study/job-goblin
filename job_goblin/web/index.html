@@ -4,59 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#052315">
   <title>Job Goblin</title>
   <meta name="description" content="Job Goblin: hunts the listings, you click Submit.">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="styles.css">
+  <script type="module" crossorigin src="/assets/index-D_G2AmM_.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-B6aGk_WC.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-
-  <div class="shell">
-    <aside class="side" aria-label="Primary">
-      <a class="brand" href="#/today" aria-label="Job Goblin home">
-        <span class="mark" aria-hidden="true"><svg viewBox="0 53 200 150"><path fill-rule="evenodd" d="M12 143 A16 16 0 0 1 28 127 L0 53 L52 93 A56 56 0 0 1 148 93 L200 53 L172 127 A16 16 0 0 1 188 143 L188 187 A16 16 0 0 1 172 203 L28 203 A16 16 0 0 1 12 187 Z M67 109 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M107 109 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M40 146 h96 a8 8 0 0 1 0 16 h-96 a8 8 0 0 1 0-16 Z"/></svg></span>
-        <span class="brand-name">Job Goblin</span>
-      </a>
-      <nav class="nav" id="nav"></nav>
-      <div class="side-foot" id="side-foot"></div>
-    </aside>
-
-    <div class="stage">
-      <header class="top">
-        <div class="top-title">
-          <h1 id="page-title">Today</h1>
-          <p id="page-sub" class="sub"></p>
-        </div>
-        <div class="top-actions">
-          <div id="task-pill" class="task-pill" role="status" aria-live="polite" hidden></div>
-          <button class="btn" id="btn-score" type="button">Score matches</button>
-          <button class="btn primary" id="btn-scrape" type="button">Find new jobs</button>
-        </div>
-      </header>
-      <main id="main" tabindex="-1"></main>
-    </div>
-  </div>
-
-  <!-- job detail drawer -->
-  <dialog id="drawer" class="drawer" closedby="any" aria-labelledby="drawer-title"></dialog>
-
-  <!-- scrape report -->
-  <dialog id="report" class="modal" closedby="any" aria-labelledby="report-title"></dialog>
-
-  <!-- new outreach -->
-  <dialog id="onew" class="modal" closedby="any" aria-labelledby="onew-title"></dialog>
-
-  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
-
-  <script type="module" src="app.js"></script>
+  <div id="root"></div>
 </body>
 </html>

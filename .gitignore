@@ -12,3 +12,8 @@ browser_profile/
 
 graphify-out/
 *.egg-info/
+
+frontend/node_modules/
+*.tsbuildinfo
+.vscode/
+.impeccable/questions/

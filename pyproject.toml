@@ -23,7 +23,7 @@ job-goblin = "job_goblin.cli:app"
 include = ["job_goblin*"]
 
 [tool.setuptools.package-data]
-job_goblin = ["web/*"]
+job_goblin = ["web/*", "web/assets/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

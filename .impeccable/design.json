@@ -1,0 +1,467 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T00:00:00Z",
+  "title": "Design System: Job Goblin",
+  "extensions": {
+    "colorMeta": {
+      "lichen-paper": {
+        "role": "neutral",
+        "displayName": "Lichen Paper",
+        "canonical": "#f1f5ea",
+        "tonalRamp": [
+          "#2a3419",
+          "#4c5d2c",
+          "#6d8740",
+          "#8eae56",
+          "#aac27f",
+          "#c5d6a9",
+          "#dce6cb",
+          "#f3f7ee"
+        ]
+      },
+      "lichen-shade": {
+        "role": "neutral",
+        "displayName": "Pressed Lichen",
+        "canonical": "#e4ebda",
+        "tonalRamp": [
+          "#28321b",
+          "#485930",
+          "#698146",
+          "#89a75d",
+          "#a6bd85",
+          "#c3d2ac",
+          "#dbe4cd",
+          "#f3f6ee"
+        ]
+      },
+      "plate-paper": {
+        "role": "neutral",
+        "displayName": "Plate Paper",
+        "canonical": "#fafcf6",
+        "tonalRamp": [
+          "#2d3913",
+          "#506722",
+          "#749532",
+          "#97c144",
+          "#b0d071",
+          "#cadf9f",
+          "#dfecc6",
+          "#f4f9ec"
+        ]
+      },
+      "forest-ink": {
+        "role": "neutral",
+        "displayName": "Forest Ink",
+        "canonical": "#052315",
+        "tonalRamp": [
+          "#0a4328",
+          "#117848",
+          "#19ae68",
+          "#24e088",
+          "#5ae7a5",
+          "#8fefc2",
+          "#bcf5db",
+          "#e9fcf3"
+        ]
+      },
+      "lichen-grey": {
+        "role": "neutral",
+        "displayName": "Lichen Grey",
+        "canonical": "#485f4c",
+        "tonalRamp": [
+          "#212c23",
+          "#3b4e3f",
+          "#56715b",
+          "#719377",
+          "#94ae98",
+          "#b6c8ba",
+          "#d3ded5",
+          "#f0f4f1"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline Moss",
+        "canonical": "#c9d2bd",
+        "tonalRamp": [
+          "#272d1f",
+          "#475238",
+          "#667651",
+          "#859a6a",
+          "#a3b28f",
+          "#c1cbb3",
+          "#dae0d2",
+          "#f3f5f0"
+        ]
+      },
+      "trail-blaze": {
+        "role": "primary",
+        "displayName": "Trail-Blaze Orange",
+        "canonical": "#fe630b",
+        "tonalRamp": [
+          "#4c1c00",
+          "#893201",
+          "#c64801",
+          "#fe6006",
+          "#fe8743",
+          "#feae80",
+          "#ffceb3",
+          "#ffefe6"
+        ]
+      },
+      "blaze-text": {
+        "role": "primary",
+        "displayName": "Blaze Text Rust",
+        "canonical": "#b52300",
+        "tonalRamp": [
+          "#4c0f00",
+          "#8a1b00",
+          "#c72600",
+          "#ff3505",
+          "#ff6742",
+          "#ff9880",
+          "#ffc1b2",
+          "#ffeae5"
+        ]
+      },
+      "go-signal": {
+        "role": "tertiary",
+        "displayName": "Go Signal Green",
+        "canonical": "#006836",
+        "tonalRamp": [
+          "#004c28",
+          "#008a47",
+          "#00c767",
+          "#05ff87",
+          "#42ffa4",
+          "#80ffc2",
+          "#b2ffda",
+          "#e5fff3"
+        ]
+      },
+      "go-paint": {
+        "role": "tertiary",
+        "displayName": "Go Signal Paint",
+        "canonical": "#007e46",
+        "tonalRamp": [
+          "#004c2a",
+          "#008a4c",
+          "#00c76e",
+          "#05ff90",
+          "#42ffab",
+          "#80ffc6",
+          "#b2ffdd",
+          "#e5fff4"
+        ]
+      },
+      "warn-ochre": {
+        "role": "tertiary",
+        "displayName": "Ochre Caution",
+        "canonical": "#8e5400",
+        "tonalRamp": [
+          "#4c2d00",
+          "#8a5100",
+          "#c77600",
+          "#ff9905",
+          "#ffb242",
+          "#ffcb80",
+          "#ffe0b2",
+          "#fff5e5"
+        ]
+      },
+      "survey-wash": {
+        "role": "secondary",
+        "displayName": "Survey Wash",
+        "canonical": "#f0edb7",
+        "tonalRamp": [
+          "#3f3d0d",
+          "#726d18",
+          "#a59e22",
+          "#d4cb30",
+          "#ded863",
+          "#e9e595",
+          "#f2efc0",
+          "#fbfaea"
+        ]
+      },
+      "night-forest": {
+        "role": "neutral",
+        "displayName": "Night Forest",
+        "canonical": "#06170e",
+        "tonalRamp": [
+          "#103d25",
+          "#1c6d42",
+          "#299e60",
+          "#39cb7e",
+          "#69d89d",
+          "#9ae5bd",
+          "#c2efd7",
+          "#ebfaf2"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Lichen Ink",
+        "canonical": "#eaeddb",
+        "tonalRamp": [
+          "#2f3319",
+          "#545c2e",
+          "#7a8542",
+          "#9eac58",
+          "#b6c081",
+          "#cdd5aa",
+          "#e1e5cc",
+          "#f5f6ee"
+        ]
+      },
+      "blaze-text-night": {
+        "role": "primary",
+        "displayName": "Blaze Text, Night",
+        "canonical": "#ff8c53",
+        "tonalRamp": [
+          "#4c1900",
+          "#8a2e00",
+          "#c74200",
+          "#ff5805",
+          "#ff8142",
+          "#ffaa80",
+          "#ffccb2",
+          "#ffeee5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Specimen Display",
+        "purpose": "Today headline only, Newsreader opsz 500, up to 6rem."
+      },
+      "headline": {
+        "displayName": "Page Title",
+        "purpose": "Page and chapter titles, Newsreader 600."
+      },
+      "title": {
+        "displayName": "Entry Title",
+        "purpose": "Row titles, drawer sections, plates, Newsreader 600 at 16 to 24px."
+      },
+      "body": {
+        "displayName": "Field Body",
+        "purpose": "Archivo narrowed (wdth 94%) 15px running text."
+      },
+      "label": {
+        "displayName": "Narrow Label",
+        "purpose": "Tags and stage labels, Archivo wdth 86%, uppercase on tags."
+      },
+      "numeral": {
+        "displayName": "Tally Numeral",
+        "purpose": "Score numerals, Newsreader tabular lining figures."
+      }
+    },
+    "shadows": [
+      {
+        "name": "none-at-rest",
+        "value": "none",
+        "purpose": "Surfaces are flat; depth comes from ink rules and tone (lichen-shade vs plate-paper)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "CSS transitions: drawer slide 0.32s, modal 0.2s, tab margin 0.2s, landed flash 1.2s."
+      },
+      {
+        "name": "entrance",
+        "value": "gsap expo.out: headline clip-path wipe 1.1s, rows rise 16px 0.7s, tally marks stamp in scale 1.4 to 1 with rotate -4deg 0.5s",
+        "purpose": "Plays once per session; later route changes only stamp up to six marks. Skipped for reduced motion."
+      },
+      {
+        "name": "smoother",
+        "value": "ScrollSmoother smooth 1.2, effects via data-lag and data-speed, smoothTouch 0.1",
+        "purpose": "Full-page scroll on #smooth-wrapper; off for reduced motion; paused while any dialog is open."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1100px (Today grid and ledger row collapse)"
+      },
+      {
+        "name": "compact",
+        "value": "820px (rail becomes bottom tab bar; 44px targets)"
+      },
+      {
+        "name": "narrow",
+        "value": "640px (fare strip becomes 2-column grid)"
+      },
+      {
+        "name": "coarse",
+        "value": "pointer: coarse (44px targets)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Blaze Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one loud action per screen: blaze fill, ink text, ink hairline.",
+      "html": "<button class=\"ds-btn-blaze\">Find new jobs</button>",
+      "css": ".ds-btn-blaze{font-family:'Archivo Variable',system-ui,sans-serif;min-height:40px;padding:0 16px;border:1.5px solid #052315;border-radius:4px;background:#fe630b;color:#052315;font-weight:650;font-size:14px;cursor:pointer;transition:background-color .15s,translate .1s}.ds-btn-blaze:hover{background:color-mix(in oklab,#fe630b 88%,#052315)}.ds-btn-blaze:active{translate:0 1px}.ds-btn-blaze:focus-visible{outline:3px solid #052315;outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default button: transparent, ink outline, square-ish 4px corner.",
+      "html": "<button class=\"ds-btn\">Score matches</button>",
+      "css": ".ds-btn{font-family:'Archivo Variable',system-ui,sans-serif;min-height:40px;padding:0 16px;border:1.5px solid #052315;border-radius:4px;background:transparent;color:#052315;font-weight:650;font-size:14px;cursor:pointer;transition:background-color .15s}.ds-btn:hover{background:#e4ebda}.ds-btn:focus-visible{outline:3px solid #052315;outline-offset:2px}"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "Solid forest-ink fill for committed secondary actions.",
+      "html": "<button class=\"ds-btn-ink\">Prepare</button>",
+      "css": ".ds-btn-ink{font-family:'Archivo Variable',system-ui,sans-serif;min-height:40px;padding:0 16px;border:1.5px solid #052315;border-radius:4px;background:#052315;color:#f1f5ea;font-weight:650;font-size:14px;cursor:pointer}.ds-btn-ink:hover{background:color-mix(in oklab,#052315 86%,#f1f5ea)}.ds-btn-ink:focus-visible{outline:3px solid #052315;outline-offset:2px}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Ink-stroked 4px field on plate paper; focus is a 3px ink ring.",
+      "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"Search roles, companies\">",
+      "css": ".ds-input{font-family:'Archivo Variable',system-ui,sans-serif;width:100%;min-height:42px;padding:9px 13px;border:1.5px solid #052315;border-radius:4px;background:#fafcf6;color:#052315;font-size:15px;box-sizing:border-box}.ds-input::placeholder{color:#485f4c;opacity:1}.ds-input:focus-visible{outline:3px solid #052315;outline-offset:1px}"
+    },
+    {
+      "name": "Index Tab",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Fore-edge tab on the rail; the current chapter extends left and fills with ink.",
+      "html": "<a class=\"ds-tab\" href=\"#\">Jobs <span>42</span></a><a class=\"ds-tab ds-tab-on\" href=\"#\">Today <span>7</span></a>",
+      "css": ".ds-tab{font-family:'Archivo Variable',system-ui,sans-serif;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px 0 12px;margin:3px -1.5px 0 0;border:1.5px solid transparent;border-right:0;border-radius:8px 0 0 8px;text-decoration:none;font-weight:600;font-size:15px;color:#052315;background:#e4ebda}.ds-tab:hover{background:#f1f5ea}.ds-tab span{margin-left:auto;font-size:12.5px;font-variant-numeric:tabular-nums}.ds-tab-on{background:#052315;color:#f1f5ea;margin-left:-6px;padding-left:18px}.ds-tab:focus-visible{outline:3px solid #052315;outline-offset:-3px}"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Uppercase narrowed 12px label in a 3px box; ink fill marks hot, wash marks warn, blaze marks alert.",
+      "html": "<span class=\"ds-tag ds-tag-hot\">Hot</span> <span class=\"ds-tag\">Remote</span> <span class=\"ds-tag ds-tag-alert\">Closing</span>",
+      "css": ".ds-tag{font-family:'Archivo Variable',system-ui,sans-serif;display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border:1px solid #052315;border-radius:3px;font-size:12px;font-weight:650;font-stretch:86%;letter-spacing:.04em;text-transform:uppercase;color:#052315}.ds-tag-hot{background:#052315;color:#f1f5ea}.ds-tag-alert{background:#fe630b;color:#052315}"
+    },
+    {
+      "name": "Tally Mark",
+      "kind": "custom",
+      "refersTo": "tally",
+      "description": "Score as serif numeral plus ten ticks masked to the score. Top tier is blaze, 700, larger; low is muted, 400, smaller.",
+      "html": "<span class=\"ds-tally ds-tally-top\"><b>86</b></span> <span class=\"ds-tally\"><b>62</b></span> <span class=\"ds-tally ds-tally-low\"><b>31</b></span>",
+      "css": ".ds-tally{--tick:#052315;--s:62;display:inline-grid;justify-items:center;gap:5px;width:48px;color:#052315;font-family:'Newsreader Variable',Georgia,serif;font-weight:650;font-size:25px;line-height:1;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;margin-right:12px}.ds-tally b{font-weight:inherit}.ds-tally::before,.ds-tally::after{content:'';grid-row:2;grid-column:1;width:100%;height:7px;background:repeating-linear-gradient(90deg,var(--tick) 0 calc(10% - 3px),transparent calc(10% - 3px) 10%)}.ds-tally::after{opacity:.2}.ds-tally::before{z-index:1;mask:linear-gradient(90deg,#000 calc(var(--s)*1%),transparent 0)}.ds-tally-top{--s:86;--tick:#b52300;color:#b52300;font-weight:700;font-size:28px}.ds-tally-low{--s:31;--tick:#485f4c;color:#485f4c;font-weight:400;font-size:22px}"
+    },
+    {
+      "name": "Ledger Row",
+      "kind": "custom",
+      "refersTo": "ledger-row",
+      "description": "One specimen entry: tally, serif title with muted company line, source and stage label. Hairline below, 2px ink rule above the list.",
+      "html": "<ul class=\"ds-rows\"><li class=\"ds-row\"><span class=\"ds-n\">74</span><span><span class=\"ds-title\">Junior Backend Engineer</span><br><span class=\"ds-sub\">Northwind Labs, Makati</span></span><span class=\"ds-stage\">Prepared</span></li></ul>",
+      "css": ".ds-rows{list-style:none;margin:0;padding:0;border-top:2px solid #052315;font-family:'Archivo Variable',system-ui,sans-serif;}.ds-row{display:grid;grid-template-columns:56px 1fr auto;gap:6px 18px;align-items:center;padding:12px 12px 12px 4px;border-bottom:1px solid #c9d2bd;color:#052315}.ds-row:hover{background:#e4ebda}.ds-n{font-family:'Newsreader Variable',Georgia,serif;font-weight:650;font-size:25px}.ds-title{font-family:'Newsreader Variable',Georgia,serif;font-weight:600;font-size:18px;line-height:1.25}.ds-sub{color:#485f4c;font-size:13.5px}.ds-stage{font-size:12.5px;font-weight:700;border-bottom:2px dashed #052315}"
+    },
+    {
+      "name": "Next Plate",
+      "kind": "card",
+      "refersTo": "next-plate",
+      "description": "The ruled plate with one blaze tab hanging off its top edge: the single place orange says do this next.",
+      "html": "<section class=\"ds-plate\"><h2>Prepare Northwind Labs</h2><p>Cover letter drafted, answers waiting for review.</p><button class=\"ds-btn-blaze\">Open entry</button></section>",
+      "css": ".ds-plate{position:relative;margin-top:12px;display:grid;gap:10px;padding:22px;border:1.5px solid #052315;border-radius:4px;background:#fafcf6;color:#052315;font-family:'Archivo Variable',system-ui,sans-serif;}.ds-plate::before{content:'';position:absolute;left:20px;top:-8px;width:44px;height:8px;background:#fe630b;border:1.5px solid #052315;border-bottom:0;border-radius:3px 3px 0 0}.ds-plate h2{font-family:'Newsreader Variable',Georgia,serif;font-weight:600;font-size:24px;line-height:1.1;margin:0}.ds-plate p{margin:0;font-size:15px;color:#485f4c}.ds-btn-blaze{justify-self:start;min-height:40px;padding:0 16px;border:1.5px solid #052315;border-radius:4px;background:#fe630b;color:#052315;font-weight:650;font-size:14px;font-family:'Archivo Variable',system-ui,sans-serif;}"
+    },
+    {
+      "name": "Book Rule",
+      "kind": "custom",
+      "refersTo": "book-rule",
+      "description": "The one recurring ornament: 3px ink rule over 1px ink rule, 3px apart. Sits under every page title and atop every drawer and modal.",
+      "html": "<div class=\"ds-rule\"><i></i><i></i></div>",
+      "css": ".ds-rule{display:grid;gap:3px}.ds-rule i{display:block;background:#052315}.ds-rule i:nth-child(1){height:3px}.ds-rule i:nth-child(2){height:1px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Hunter's Field Guide",
+    "overview": "Job Goblin is a trapper's field guide: every posting is a specimen entry you sight, judge and log. The surface is lichen paper under forest ink with hairline rules; the list is a ruled ledger, not a grid of cards, and nothing casts a shadow at rest.\n\nOne loud paint, trail-blaze orange, appears about four times per screen. Everything else is ink on paper. Display is a sturdy specimen serif (Newsreader, optical sizing); rows and labels are narrowed Archivo with tabular figures. Scores are tally marks, navigation is a fore-edge tab rail, and the book rule (thick over thin) is the one recurring ornament.\n\nNight is the same guide read in the forest after dark: night forest ground, lichen ink, and a lifted blaze text form.",
+    "keyCharacteristics": [
+      "Lichen paper and forest ink, hairline rules, no card chrome",
+      "One accent (trail-blaze orange), about four uses per screen",
+      "Newsreader serif for display, titles and numerals; Archivo narrowed for rows and labels",
+      "Scores are serif numerals over ten ticks masked to the score",
+      "Stage is carried by rule form, never hue alone",
+      "Fore-edge tab rail for navigation and for the Today pipeline"
+    ],
+    "rules": [
+      {
+        "name": "The Four Blazes Rule",
+        "body": "Trail-blaze orange appears about four times per screen: the primary action, the top-score mark, the count in the headline, the active filter or the next-plate tab. Fills carry forest ink text; orange text uses the text form (#b52300 light, #ff8c53 night). Its rarity is the point.",
+        "section": "colors"
+      },
+      {
+        "name": "The Blaze Text Rule",
+        "body": "Orange as text or numeral is never the fill value. Fill #fe630b with ink text; text on paper is #b52300, on night forest #ff8c53.",
+        "section": "colors"
+      },
+      {
+        "name": "The Go Signal Rule",
+        "body": "Green means what you have and what fits: positive state, have-bars, up deltas. It is never decoration, and it never carries meaning alone.",
+        "section": "colors"
+      },
+      {
+        "name": "The Specimen and Ledger Rule",
+        "body": "Newsreader sets display, titles, numerals and lede; narrowed Archivo sets rows, labels, controls and body. Numbers in lists are tabular.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tally Rule",
+        "body": "Scores are a serif numeral plus ten ticks masked to the score. Tiers step at 40, the user's min_score, and 80 by weight and size, never by hue alone.",
+        "section": "components"
+      },
+      {
+        "name": "The Rule Form Rule",
+        "body": "Stage is carried by the form of a rule: solid (saved), dashed (prepared), heavy (submitted), double (interview), blaze-filled over ink (offer), dotted or struck (rejected). Never hue alone.",
+        "section": "components"
+      },
+      {
+        "name": "The Book Rule",
+        "body": "A 3px ink rule over a 1px ink rule is the one recurring ornament. Do not invent a second.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Flat Paper Rule",
+        "body": "Surfaces are flat at rest. Depth comes from ink rules and the step between lichen paper, pressed lichen and plate paper.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Outside the Wrapper Rule",
+        "body": "Fixed layers (rail, toasts, task ticket, skip link) sit outside #smooth-wrapper; native dialogs live in the top layer and pause ScrollSmoother while open.",
+        "section": "layout"
+      },
+      {
+        "name": "The Once Rule",
+        "body": "The entrance plays once per session. Later routes may stamp a few score marks; nothing re-announces itself. Reduced motion gets native scroll and no effects.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do set orange fills with forest ink text (#052315 on #fe630b); use #b52300 (light) or #ff8c53 (night) when orange is text.",
+      "Do keep orange to about four places per screen.",
+      "Do carry tier, stage and fit with weight, size, rule form or hatching as well as color.",
+      "Do open lists with a 2px ink rule and separate rows with a 1px hairline (#c9d2bd).",
+      "Do keep 4px corners on controls and plates, 3px on tags, 6px on modals.",
+      "Do keep touch targets at 44px on coarse pointers and under 820px.",
+      "Do render scraped text only as text nodes and pass links through safeUrl.",
+      "Do keep fixed layers outside #smooth-wrapper, and pause the smoother whenever a dialog is open.",
+      "Do play the entrance once per session; honor reduced motion by skipping smoothing and effects."
+    ],
+    "donts": [
+      "Don't build white rounded cards in a bento grid; the list is a ruled ledger.",
+      "Don't add a second accent hue, or use orange as a second family beside the blaze.",
+      "Don't add a second recurring ornament next to the book rule.",
+      "Don't rely on hue alone for score tier, stage or fit status.",
+      "Don't reintroduce the jeepney palette (route red, sunflower, royal blue) or its sign-shop chrome.",
+      "Don't put shadows on resting surfaces."
+    ]
+  }
+}

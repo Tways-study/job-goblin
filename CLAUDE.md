@@ -21,11 +21,15 @@ pytest tests/test_core.py::test_prefilter
 
 job-goblin scrape --limit 20 [--source kalibrr] [--verbose]
 job-goblin score | insights | apply <job_id> | login jobstreet
-job-goblin gui [--port 8765] [--no-open]   # FastAPI + static frontend
+job-goblin gui [--port 8765] [--no-open]   # FastAPI + built frontend in job_goblin/web/
+
+cd frontend && npm install
+npm run dev                            # Vite on :5173, proxies /api to 127.0.0.1:8765
+npm run build                          # tsc + vite build into ../job_goblin/web (committed)
 job-goblin dashboard                       # older Streamlit UI (app/dashboard.py), kept for reference
 ```
 
-No linter, formatter or frontend build step is configured. Python 3.12+.
+No linter or formatter is configured. Python 3.12+. The frontend build output in `job_goblin/web/` is committed, so `job-goblin gui` needs no Node; rebuild after any change in `frontend/`.
 
 `score`, `insights` and `apply` need the active provider's key in `.env` (`ANTHROPIC_API_KEY`, or `MODEL_API_KEY` with `JOB_GOBLIN_PROVIDER=meta`); the profile they use is built from `data/resume.pdf`.
 
@@ -66,18 +70,18 @@ SQLModel on SQLite (`data/jobs.db`); all tables are in `models.py`. There are no
 
 Parsing lives in pure `parse_*` functions tested against `tests/fixtures/`. Fetching uses `Source.get` (delay, retries, user agent; HTML scrapers set `respect_robots = True`). Use `base.search_terms` and `base.apply_limit` so internships are not crowded out by full-time roles. JobStreet blocks plain HTTP and uses Playwright instead.
 
-A new source needs: the class, an entry in `pipeline.REGISTRY`, a toggle under `sources:` in `config.yaml`, and a label in `SOURCE_LABEL` in `web/app.js`.
+A new source needs: the class, an entry in `pipeline.REGISTRY`, a toggle under `sources:` in `config.yaml`, and a label in `SOURCE_LABEL` in `frontend/src/lib/constants.ts` (then rebuild).
 
 `filler.py`, JobStreet and `job-goblin login` share one persistent browser profile (`data/browser_profile`).
 
-### GUI (`server.py` + `job_goblin/web/`)
+### GUI (`server.py` + `frontend/` → `job_goblin/web/`)
 
 - Slow work (scrape, score, insights, AI generation) goes through `start_task`, which runs one thread per task kind and is polled at `/api/tasks/{id}`. Task state is in memory only.
 - The form filler is launched as a separate `job_goblin.cli apply` subprocess.
 - `config.load_config` is cached: call `load_config.cache_clear()` after writing `config.yaml`. Set `llm._client = None` after the API key or provider may have changed.
 - Saving settings from the GUI rewrites `config.yaml` without its comments (previous copy in `config.yaml.bak`). Only `SETTINGS_KEYS` are editable.
 - The static mount at `/` must stay the last route, or it shadows `/api`.
-- Scraped text is untrusted: `app.js` builds DOM with `textContent` (never `innerHTML` on data), links pass through `_safe_url`/`safeUrl`, and the `local_only` middleware rejects foreign Host and Origin headers.
-- Frontend is plain HTML/CSS/JS with no framework.
+- Scraped text is untrusted: React renders it as text nodes (never `dangerouslySetInnerHTML`; `lib/md.tsx` turns AI markdown into elements), links pass through `_safe_url`/`safeUrl`, and the `local_only` middleware rejects foreign Host and Origin headers.
+- Frontend is React 19 + TypeScript + Tailwind v4 + GSAP (ScrollSmoother), built by Vite. State is in `src/state/store.tsx`; routes are hash-based (`#/jobs`). Fixed layers (rail, toasts, task ticket, dialogs) must stay outside `#smooth-wrapper`; dialogs pause the smoother. All motion is skipped under `prefers-reduced-motion`.
 
-Logo sources and exports are in `branding/`; the app serves its own copies of the icons from `job_goblin/web/`.
+Logo sources and exports are in `branding/`; the app's icons live in `frontend/public/` and are copied into `job_goblin/web/` by the build.
