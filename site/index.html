@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Job Goblin · hunts the listings, you click Submit</title>
+<meta name="description" content="A local tool that scrapes tech jobs and internships, scores them against your resume with AI, and prepares applications you review and submit yourself.">
+<meta name="theme-color" content="#0a0e0a">
+<meta property="og:title" content="Job Goblin">
+<meta property="og:description" content="Hunts the listings. You click Submit.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/scrollcraft.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<span data-sc-progress></span>
+
+<!-- app chrome: the rail is the navigation, as it is in the product -->
+<aside class="rail" aria-label="Sections">
+  <a class="brand" href="#today" aria-label="Job Goblin, back to top">
+    <svg class="brand-mark" viewBox="0 53 200 150" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 143 A16 16 0 0 1 28 127 L0 53 L52 93 A56 56 0 0 1 148 93 L200 53 L172 127 A16 16 0 0 1 188 143 L188 187 A16 16 0 0 1 172 203 L28 203 A16 16 0 0 1 12 187 Z M67 109 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M107 109 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M40 146 h96 a8 8 0 0 1 0 16 h-96 a8 8 0 0 1 0-16 Z"/></svg>
+    <span class="brand-name">Job<br>Goblin</span>
+  </a>
+  <nav>
+    <ol class="nav">
+      <li><a href="#today">today</a></li>
+      <li><a href="#hunt">hunt</a></li>
+      <li><a href="#score">score</a></li>
+      <li><a href="#why">why</a></li>
+      <li><a href="#apply">apply</a></li>
+      <li><a href="#inside">inside</a></li>
+      <li><a href="#run">run it</a></li>
+    </ol>
+  </nav>
+  <p class="rail-foot"><span class="lamp" aria-hidden="true"></span>Sample data. Listings on this page are made up.</p>
+</aside>
+
+<div class="statusbar">
+  <span class="sb-host">goblin@burrow</span>
+  <span class="sb-where" id="sb-where" aria-hidden="true">~/today</span>
+  <a class="sb-cta" href="https://github.com/Tways-study/job-goblin">See the code on GitHub</a>
+</div>
+
+<main id="main" tabindex="-1">
+
+  <!-- TODAY: the surface, already in a state -->
+  <section id="today" class="act today" data-sc-act="flow" data-where="~/today">
+    <div class="today-copy">
+      <h1 class="promise">Job Goblin hunts the listings. You click Submit.</h1>
+      <p class="promise-sub">A local tool that scrapes tech jobs, scores each one against your resume, and prepares the application for you to review.</p>
+      <a class="btn btn-paint" href="https://github.com/Tways-study/job-goblin">See the code on GitHub</a>
+    </div>
+    <div class="surface today-surface" aria-label="Sample: today's best matches">
+      <div class="surface-bar"><span>Today</span><span class="surface-note">sample</span></div>
+      <ol class="ledger" id="today-ledger"></ol>
+    </div>
+  </section>
+
+  <!-- HUNT: the log fills as you scroll -->
+  <section id="hunt" class="act" data-sc-act="pin" data-sc-span="2.6" data-where="~/hunt">
+    <div data-sc-stage class="stage hunt">
+      <div class="term" aria-label="Sample scrape log">
+        <p class="term-cmd"><span class="ps1">$</span> job-goblin scrape --limit 20</p>
+        <ol class="term-log" id="hunt-log"></ol>
+      </div>
+      <div class="hunt-read">
+        <p class="big-count"><span id="hunt-count">0</span><small>listings</small></p>
+        <div class="hunt-lines">
+          <p class="hunt-line" data-sc-cue="0 0.5 0">Seven boards. Company pages, RemoteOK, Indeed, Kalibrr, JobStreet.</p>
+          <p class="hunt-line" data-sc-cue="0.42 1">Reading all of them is a part-time job nobody pays for.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- authored silence -->
+  <section class="act quiet" data-sc-act="flow" data-where="~/score" aria-label="Scoring">
+    <p class="term-cmd quiet-cmd"><span class="ps1">$</span> job-goblin score<span class="caret" aria-hidden="true"></span></p>
+  </section>
+
+  <!-- SCORE: the peak. The wall gets gauges, then collapses to the ones that fit -->
+  <section id="score" class="act" data-sc-act="pin" data-sc-span="4.2" data-where="~/score">
+    <div data-sc-stage class="stage score">
+      <div class="score-head">
+        <h2 class="score-title"><span id="score-n">0</span> listings, scored against your resume.</h2>
+        <p class="score-done" id="score-done" aria-live="polite"></p>
+      </div>
+      <div class="wall" id="wall" aria-hidden="true"></div>
+      <ol class="sr-only" id="wall-sr"></ol>
+    </div>
+  </section>
+
+  <!-- WHY: each survivor explains itself -->
+  <section id="why" class="act why" data-sc-act="flow" data-where="~/why">
+    <div class="why-pick">
+      <h2 class="sec-title">Every score shows its reasons.</h2>
+      <p class="sec-sub">Pick one. The fit bars, the reasons and the skill gaps all come from the same sample resume.</p>
+      <div class="pick-list" id="pick-list" role="group" aria-label="Strong matches"></div>
+    </div>
+    <article class="surface drawer" id="drawer" aria-live="polite"></article>
+  </section>
+
+  <!-- APPLY: the signature. It fills the form and stops short of Submit -->
+  <section id="apply" class="act" data-sc-act="pin" data-sc-span="3.2" data-where="~/apply">
+    <div data-sc-stage class="stage apply">
+      <div class="apply-read">
+        <p class="apply-line" data-sc-cue="0 0.48 0">It writes the cover letter and fills the form.</p>
+        <p class="apply-line apply-line--hold" data-sc-cue="0.42 1">It never presses Submit. That part is yours.</p>
+      </div>
+      <form class="surface form" id="form" aria-label="Sample application form" novalidate>
+        <div class="surface-bar"><span>Apply · Junior Backend Developer</span><span class="surface-note">sample form</span></div>
+        <div class="form-body">
+          <label class="field"><span>Full name</span><input id="f-name" readonly tabindex="-1"></label>
+          <label class="field"><span>Email</span><input id="f-email" readonly tabindex="-1"></label>
+          <div class="field"><span>Resume</span><p class="file" id="f-file"><span class="file-chip">resume.pdf</span></p></div>
+          <label class="field"><span>Cover letter</span><textarea id="f-letter" rows="5" readonly tabindex="-1"></textarea></label>
+          <div class="form-foot">
+            <span class="cursor" id="cursor" aria-hidden="true"></span>
+            <button type="button" class="btn btn-submit" id="submit">Submit application</button>
+            <p class="submit-note" id="submit-note" role="status"></p>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- INSIDE: breadth, panned -->
+  <section id="inside" class="act" data-sc-act="pan" data-sc-span="3" data-where="~/inside">
+    <div data-sc-stage class="stage inside">
+      <div class="rail-pan" data-sc-pan="0.1">
+        <div class="pan-lead">
+          <h2 class="sec-title">Also in the burrow.</h2>
+          <p class="sec-sub">Everything below runs on your own computer.</p>
+        </div>
+        <article class="mod surface">
+          <h3 class="mod-name">Insights</h3>
+          <p class="mod-fact">Skill demand across every listing, against what your resume has.</p>
+          <ol class="demand" id="demand"></ol>
+        </article>
+        <article class="mod surface">
+          <h3 class="mod-name">Pipeline</h3>
+          <p class="mod-fact">Six stages, saved to offer. Drag an application when it moves.</p>
+          <ol class="lanes-mini" id="lanes"></ol>
+        </article>
+        <article class="mod surface">
+          <h3 class="mod-name">Outreach</h3>
+          <p class="mod-fact">Drafts a message. It never contacts or looks anyone up.</p>
+          <blockquote class="draft">Hi Ana, I applied for the backend internship at Bayanihan Labs and noticed you lead the platform team. Could I ask two quick questions about the role?</blockquote>
+        </article>
+        <article class="mod surface">
+          <h3 class="mod-name">Local only</h3>
+          <p class="mod-fact">The rules it ships with.</p>
+          <ul class="rules">
+            <li>Serves on 127.0.0.1 only</li>
+            <li>Your resume and data stay in <code>data/</code></li>
+            <li>No LinkedIn scraping</li>
+            <li>Claude or Meta, with your own key</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUN: the close is an input -->
+  <section id="run" class="act run" data-sc-act="flow" data-where="~/run">
+    <div class="run-inner">
+      <h2 class="run-title">Run it on your own machine.</h2>
+      <div class="code">
+        <pre><code id="install">git clone https://github.com/Tways-study/job-goblin.git
+cd job-goblin && pip install -r requirements.txt
+job-goblin gui</code></pre>
+        <span class="copy">
+          <button type="button" class="btn btn-sm copy-btn" id="copy" aria-label="Copy install commands">Copy</button>
+          <span class="tip" role="status"></span>
+        </span>
+      </div>
+      <form class="prompt" id="prompt">
+        <label for="cmd" class="prompt-label"><span class="ps1">goblin@burrow:~$</span></label>
+        <input id="cmd" name="cmd" autocomplete="off" spellcheck="false" placeholder="type github, clone or help" enterkeyhint="go">
+      </form>
+      <ol class="prompt-out" id="prompt-out" aria-live="polite"></ol>
+      <a class="btn btn-paint btn-lg" href="https://github.com/Tways-study/job-goblin">See the code on GitHub</a>
+      <p class="fine">Needs Python 3.12 and your own Claude or Meta API key. Made by a student in the Philippines, for the internship hunt.</p>
+    </div>
+  </section>
+
+</main>
+
+<script src="vendor/scrollcraft.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
