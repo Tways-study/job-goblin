@@ -30,10 +30,10 @@ export function Today() {
   const week = jobs.filter(j => j.first_seen && Date.now() - new Date(j.first_seen).getTime() < 7 * 864e5).length;
 
   let headline: ReactNode;
-  if (!s.jobs.total) headline = "Let’s find your first roles.";
+  if (!s.jobs.total) headline = "The burrow is empty. Go hunting.";
   else if (!s.jobs.scored) headline = <><em ref={num}>{s.jobs.total}</em> {plural(s.jobs.total, "job", "jobs")} found. Score them to see which fit.</>;
   else if (!s.jobs.good) headline = <>No strong matches yet. <em ref={num}>{s.jobs.scored}</em> scored so far.</>;
-  else headline = <><em ref={num}>{s.jobs.good}</em> {plural(s.jobs.good, "role fits", "roles fit")} you well.</>;
+  else headline = <><em ref={num}>{s.jobs.good}</em> {plural(s.jobs.good, "shiny", "shinies")} worth a look.</>;
 
   const ranked = jobs.filter(j => j.score != null).slice(0, 6);
   const list = ranked.length ? ranked : [...jobs].sort((a, b) => new Date(b.first_seen || 0).getTime() - new Date(a.first_seen || 0).getTime()).slice(0, 6);

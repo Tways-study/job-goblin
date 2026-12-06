@@ -14,6 +14,7 @@ export function Empty({ title, children, actions }: { title: string; children?: 
     <div className="empty" ref={ref}>
       <div className="peek"><GoblinMark className="peek-goblin" /></div>
       <h2 className="empty-title">{title}</h2>
+      <p className="prompt" aria-hidden="true">goblin@burrow:~$ <span className="caret" /></p>
       {children && <div className="empty-body">{children}</div>}
       {actions && <div className="actions justify-center">{actions}</div>}
     </div>
