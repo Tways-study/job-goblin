@@ -101,16 +101,17 @@
   });
 
   function resize() {
-    DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; small = W < 700;
+    W = innerWidth; H = innerHeight; DPR = Math.max(1, Math.min(devicePixelRatio || 1, 2, Math.sqrt(4e6 / (W * H)))); small = W < 700;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   const font = (px, w = 500) => `${w} ${px}px "Geist Mono", ui-monospace, Menlo, monospace`;
-  const sy = (wy, par, cam) => H * 0.5 + (wy - cam * par) * H;
+  // reduced motion keeps the descent but flattens the parallax: layers drift at nearly one speed
+  const sy = (wy, par, cam) => H * 0.5 + (wy - cam * (reduce ? 1 + (par - 1) * 0.25 : par)) * H;
   const glow = (x, y, r, a, col = "182,255,60") => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
 
   function gaugeCells(x, y, w, score, lit, col) {
     const cw = w / 10;
-    for (let i = 0; i < 10; i++) { ctx.globalAlpha *= 1; ctx.fillStyle = i < lit ? col : "rgba(141,158,137,0.22)"; ctx.fillRect(x + i * cw, y, Math.max(cw - 1.5, 1), Math.max(3, w * 0.06)); }
+    for (let i = 0; i < 10; i++) { ctx.fillStyle = i < lit ? col : "rgba(141,158,137,0.22)"; ctx.fillRect(x + i * cw, y, Math.max(cw - 1.5, 1), Math.max(3, w * 0.06)); }
   }
 
   // one tile that can also become a row: d = 0 (floating tile) to 1 (a readable row)
@@ -137,9 +138,11 @@
   // ---------------------------------------------------------------- the reel on the bench
   const reelV = $("#reel-src"), reelBtn = $("#reel-btn"), posterImg = new Image();
   posterImg.src = "../media/reel-poster.jpg";
+  // redraw once the poster or first frame arrives (reduced motion only paints on scroll)
+  posterImg.addEventListener("load", () => { lastDrawn = -1; }); reelV.addEventListener("loadeddata", () => { lastDrawn = -1; });
   const MON = { x: 0, y: 0, w: 0, h: 0 };
   let reelSound = false;
-  const setReelSound = (on) => { reelSound = on; reelBtn.setAttribute("aria-pressed", String(on)); reelBtn.textContent = on ? "Pause the reel" : "Play the reel with sound"; };
+  const setReelSound = (on) => { reelSound = on; reelBtn.toggleAttribute("data-on", on); reelBtn.textContent = on ? "Pause the reel" : "Play the reel with sound"; };
   function reelGate(p) {
     const inBeat = p >= 0.87 && p <= 0.945;
     if (inBeat && !reduce) { if (!reelSound && reelV.paused) reelV.play().catch(() => {}); }
@@ -274,7 +277,7 @@
         ctx.fillRect(W / 2 - mw * 0.18, deskY - 5, mw * 0.36, 5);
         ctx.fillStyle = "#070a07"; ctx.fillRect(mx - pad, my - pad, mw + pad * 2, mh + pad * 2);
         ctx.strokeStyle = "rgba(182,255,60,0.55)"; ctx.lineWidth = 1.5; ctx.strokeRect(mx - pad + 0.5, my - pad + 0.5, mw + pad * 2 - 1, mh + pad * 2 - 1);
-        const src = reelV.readyState >= 2 ? reelV : (posterImg.complete && posterImg.naturalWidth ? posterImg : null);
+        const started = reelV.readyState >= 2 && (!reelV.paused || reelV.currentTime > 0.05), src = started ? reelV : (posterImg.complete && posterImg.naturalWidth ? posterImg : null);
         if (src) ctx.drawImage(src, mx, my, mw, mh); else { ctx.fillStyle = "#0b1a12"; ctx.fillRect(mx, my, mw, mh); }
         ctx.fillStyle = "rgba(0,0,0,0.12)"; for (let y = my; y < my + mh; y += 3) ctx.fillRect(mx, y, mw, 1);
         ctx.restore();
@@ -325,7 +328,7 @@
     F.pointer.style.opacity = p > 0.845 ? "1" : "0";
     submit.classList.toggle("aim", c >= 1);
     reelGate(p);
-    if (MON.w) { reelBtn.style.left = `${MON.x + 16 - 0}px`; reelBtn.style.top = `${MON.y + MON.h - 60}px`; }
+    if (MON.w) { reelBtn.style.left = `${MON.x + 16}px`; reelBtn.style.top = `${MON.y + MON.h - 60}px`; }
     mapMark.style.top = `${p * 100}%`;
     mapLinks.forEach((a, i) => { const next = WAYPOINTS[i + 1] ? WAYPOINTS[i + 1][1] : 2, on = p >= WAYPOINTS[i][1] - 0.02 && p < next - 0.02; on ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"); });
   }
@@ -350,15 +353,31 @@
     copyTimer = setTimeout(() => { copyBtn.removeAttribute("data-copied"); tip.textContent = ""; }, 2000);
   });
 
+  // text version panel
+  const tv = $("#transcript"), tvOpen = $("#tv-open");
+  let tvReturn = tvOpen;
+  const setTv = (on) => {
+    tv.hidden = !on; tvOpen.setAttribute("aria-expanded", String(on));
+    document.querySelector(".beats").inert = on; document.querySelector(".map").inert = on;
+    if (on) { tvReturn = document.activeElement || tvOpen; tv.focus(); } else tvReturn.focus();
+  };
+  tvOpen.addEventListener("click", () => setTv(tv.hidden));
+  $("#tv-close").addEventListener("click", () => setTv(false));
+  $("#skip-text").addEventListener("click", (e) => { e.preventDefault(); setTv(true); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !tv.hidden) setTv(false); });
+
   // ---------------------------------------------------------------- loop
   const maxScroll = () => Math.max(document.documentElement.scrollHeight - innerHeight, 1);
-  let lastDrawn = -1, lastNow = 0;
+  let lastDrawn = -1, lastNow = 0, lastPaint = 0;
   function tick(now) {
     target = clamp(scrollY / maxScroll());
     const prev = sp; sp = reduce ? target : sp + (target - sp) * (1 - Math.pow(0.0009, (now - lastNow) / 1000 || 0.016)); lastNow = now;
     if (Math.abs(sp - target) < 0.00005) sp = target;
     vel = reduce ? 0 : lerp(vel, (sp - prev) * 40, 0.1);
-    if (!reduce || sp !== lastDrawn) { frame(now); updateCopy(sp); lastDrawn = sp; }
+    // idle (not scrolling, reel not playing): ease down to ~15 fps, the ambient drift does not need more
+    const idle = sp === target && reelV.paused && !reduce;
+    if (idle && now - lastPaint < 66) { requestAnimationFrame(tick); return; }
+    if (!reduce || sp !== lastDrawn) { frame(now); updateCopy(sp); lastDrawn = sp; lastPaint = now; }
     requestAnimationFrame(tick);
   }
   addEventListener("resize", () => { resize(); lastDrawn = -1; });

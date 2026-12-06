@@ -102,7 +102,7 @@ main { margin-left: var(--rail); padding-bottom: var(--bar); outline: none; }
 .reel-screen video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .reel-screen video[controls] + .reel-play { display: none; }
 .reel-play { position: absolute; left: clamp(14px, 2vw, 24px); bottom: clamp(14px, 2vw, 24px); min-height: 44px; }
-.reel-play[aria-pressed="true"] { background: var(--pit); color: #e6efe0; border-color: #e6efe0; }
+.reel-play[data-on] { background: var(--pit); color: #e6efe0; border-color: #e6efe0; }
 .promise { font: 600 clamp(2.2rem, 4.2vw, 4rem)/1.04 var(--sc-font-display); letter-spacing: -0.045em; max-width: 15ch; text-wrap: balance; }
 .promise-sub { margin: 22px 0 30px; max-width: 42ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; color: var(--sc-ink-soft); }
 .ledger { list-style: none; margin: 0; padding: 0; }

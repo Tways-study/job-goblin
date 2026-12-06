@@ -6,12 +6,15 @@
 <title>Job Goblin · down the burrow</title>
 <meta name="description" content="One unbroken scroll down a goblin's burrow: the hunt, the hoard, the scoring, and the application it will not submit for you.">
 <meta name="theme-color" content="#0a0e0a">
+<meta property="og:title" content="Job Goblin · down the burrow">
+<meta property="og:description" content="One unbroken scroll: the hunt, the scoring, and the application it will not submit for you.">
+<meta property="og:type" content="website">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="film.css">
 </head>
 <body>
-<a class="skip" href="#transcript">Skip to the text version</a>
+<a class="skip" href="#transcript" id="skip-text">Skip to the text version</a>
 
 <canvas id="world" aria-hidden="true"></canvas>
 
@@ -20,7 +23,10 @@
     <svg viewBox="0 53 200 150" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 143 A16 16 0 0 1 28 127 L0 53 L52 93 A56 56 0 0 1 148 93 L200 53 L172 127 A16 16 0 0 1 188 143 L188 187 A16 16 0 0 1 172 203 L28 203 A16 16 0 0 1 12 187 Z M67 109 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M107 109 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M40 146 h96 a8 8 0 0 1 0 16 h-96 a8 8 0 0 1 0-16 Z"/></svg>
     <span>Job Goblin</span>
   </a>
-  <a class="cta" href="https://github.com/Tways-study/job-goblin">See the code on GitHub</a>
+  <span class="top-r">
+    <button type="button" class="tv-open" id="tv-open" aria-controls="transcript" aria-expanded="false">Text version</button>
+    <a class="cta" href="https://github.com/Tways-study/job-goblin">See the code on GitHub</a>
+  </span>
 </header>
 
 <nav class="map" aria-label="Depth">
@@ -89,7 +95,7 @@
     <div class="beat-in">
       <h2 class="h-md">Thirty seconds, with sound.</h2>
     </div>
-    <button type="button" class="btn btn-paint reel-btn" id="reel-btn" aria-pressed="false" aria-describedby="reel-desc">Play the reel with sound</button>
+    <button type="button" class="btn btn-paint reel-btn" id="reel-btn" aria-describedby="reel-desc">Play the reel with sound</button>
   </section>
 
   <section class="beat at-c" data-in="0.955" data-out="2">
@@ -111,12 +117,15 @@ job-goblin gui</code></pre>
 <p class="sr-only" id="reel-desc">A 30 second reel with music and no speech: Job Goblin collects listings, scores them against a resume, fills an application form, and stops before Submit.</p>
 <div id="track" aria-hidden="true"></div>
 
-<div class="sr-only" id="transcript" tabindex="-1">
-  <h2>Text version</h2>
-  <p>Job Goblin hunts the listings. You click Submit. It scrapes tech jobs from company pages, RemoteOK, Indeed, Kalibrr and JobStreet, scores each against your resume from 0 to 100 with reasons, writes the cover letter, fills the application form, and never presses Submit.</p>
-  <p>In this sample, 108 listings are scored and 5 strong matches remain. Run it locally: git clone https://github.com/Tways-study/job-goblin.git, then pip install -r requirements.txt, then job-goblin gui.</p>
-  <p><a href="https://github.com/Tways-study/job-goblin">See the code on GitHub</a></p>
-</div>
+<aside class="tv" id="transcript" tabindex="-1" aria-labelledby="tv-title" hidden>
+  <div class="tv-in">
+    <h2 id="tv-title">Text version</h2>
+    <p>Job Goblin hunts the listings. You click Submit. It scrapes tech jobs from company pages, RemoteOK, Indeed, Kalibrr and JobStreet, scores each against your resume from 0 to 100 with reasons, writes the cover letter, fills the application form, and never presses Submit.</p>
+    <p>In this sample, 108 listings are scored and 5 strong matches remain. Run it locally: git clone https://github.com/Tways-study/job-goblin.git, then pip install -r requirements.txt, then job-goblin gui.</p>
+    <p><a href="https://github.com/Tways-study/job-goblin">See the code on GitHub</a></p>
+    <button type="button" class="btn" id="tv-close">Close text version</button>
+  </div>
+</aside>
 <noscript><p class="nojs">This page is a scroll film and needs JavaScript. <a href="../">Open the overview page</a> or <a href="https://github.com/Tways-study/job-goblin">see the code on GitHub</a>.</p></noscript>
 <script src="film.js"></script>
 </body>

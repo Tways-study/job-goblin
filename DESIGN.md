@@ -64,6 +64,21 @@ typography:
     lineHeight: 1
     letterSpacing: "-0.02em"
     fontFeature: "tabular-nums lining-nums"
+  site-display:
+    fontFamily: "Geist Mono, ui-monospace, SF Mono, Menlo, monospace"
+    fontSize: "clamp(2.3rem, 5.4vw, 4.6rem)"
+    fontWeight: 600
+    lineHeight: 1.03
+    letterSpacing: "-0.04em"
+  site-lede:
+    fontFamily: "Archivo, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1rem, 1.3vw, 1.1875rem)"
+    fontWeight: 400
+    lineHeight: 1.55
+  site-small:
+    fontFamily: "Geist Mono, ui-monospace, SF Mono, Menlo, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 600
 rounded:
   nav: "2px"
   tag: "3px"
@@ -206,6 +221,9 @@ A near-monochrome green-black console with a single acid-lime paint. All values 
 
 ### Named Rules
 **The Mono Names Rule.** Mono for things read as names, numbers or commands (titles, scores, buttons, nav); Archivo for prose. Figures in lists are always tabular.
+
+### Web: landing page and scroll film (`site/`)
+Same palette and faces, served as plain `Geist Mono` and `Archivo` (static woff2 in `site/fonts/`), sizes in rem so browser font settings apply. Steps: display clamp(2.3rem, 5.4vw, 4.6rem) at -0.04em (the film's hero count alone goes to 9rem as a single numeral), large 1.7 to 3rem, medium 1.3 to 1.9rem, lede 1 to 1.1875rem, line 0.9375 to 1.125rem, UI labels 0.75 to 0.9375rem, code 0.84rem. Tracking never goes below -0.04em. The film is dark only (`color-scheme: dark`); its canvas colours are the same tokens as the CSS.
 
 ## Layout
 

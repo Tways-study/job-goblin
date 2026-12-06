@@ -238,7 +238,7 @@
   const rv = $("#reel-video"), rp = $("#reel-play");
   if (rv && rp) {
     let active = false;
-    const setActive = (on) => { active = on; rp.setAttribute("aria-pressed", String(on)); rp.textContent = on ? "Pause" : "Play with sound"; };
+    const setActive = (on) => { active = on; rp.toggleAttribute("data-on", on); rp.textContent = on ? "Pause" : "Play with sound"; };
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       new IntersectionObserver(([e]) => {
         if (e.isIntersecting) { if (!active) rv.play().catch(() => {}); } else rv.pause();
