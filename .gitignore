@@ -17,3 +17,4 @@ frontend/node_modules/
 *.tsbuildinfo
 .vscode/
 .impeccable/questions/
+branding/reel/out/

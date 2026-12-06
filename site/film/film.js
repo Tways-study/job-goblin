@@ -70,12 +70,12 @@
   const C = { ink: "#e6efe0", soft: "#8d9e89", lime: "#b6ff3c", bg: "#0a0e0a", pit: "#070a07", surface: "#0e140e", line: "#243024", edge: "#5c7157" };
   const GOBLIN = new Path2D("M12 143 A16 16 0 0 1 28 127 L0 53 L52 93 A56 56 0 0 1 148 93 L200 53 L172 127 A16 16 0 0 1 188 143 L188 187 A16 16 0 0 1 172 203 L28 203 A16 16 0 0 1 12 187 Z M67 109 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M107 109 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M40 146 h96 a8 8 0 0 1 0 16 h-96 a8 8 0 0 1 0-16 Z");
   // scroll progress -> camera depth, in screen-heights. Plateaus are the lingers.
-  const PATH = [[0, 0], [0.105, 0], [0.3, 2.4], [0.4, 3.0], [0.5, 3.3], [0.705, 3.3], [0.79, 5.0], [0.9, 5.45], [1, 6.2]];
+  const PATH = [[0, 0], [0.105, 0], [0.3, 2.4], [0.4, 3.0], [0.5, 3.3], [0.705, 3.3], [0.79, 5.0], [0.86, 5.45], [0.935, 5.45], [1, 6.2]];
   function camAt(p) {
     for (let i = 1; i < PATH.length; i++) if (p <= PATH[i][0]) { const [p0, y0] = PATH[i - 1], [p1, y1] = PATH[i]; return lerp(y0, y1, smooth(clamp((p - p0) / (p1 - p0)))); }
     return PATH[PATH.length - 1][1];
   }
-  const WAYPOINTS = [["surface", 0], ["shaft", 0.2], ["hoard", 0.36], ["scoring", 0.55], ["bench", 0.82], ["door", 0.97]];
+  const WAYPOINTS = [["surface", 0], ["shaft", 0.2], ["hoard", 0.36], ["scoring", 0.55], ["bench", 0.8], ["reel", 0.9], ["door", 0.98]];
 
   // ---------------------------------------------------------------- canvas
   const cv = $("#world"), ctx = cv.getContext("2d");
@@ -133,6 +133,23 @@
     }
     ctx.restore();
   }
+
+  // ---------------------------------------------------------------- the reel on the bench
+  const reelV = $("#reel-src"), reelBtn = $("#reel-btn"), posterImg = new Image();
+  posterImg.src = "../media/reel-poster.jpg";
+  const MON = { x: 0, y: 0, w: 0, h: 0 };
+  let reelSound = false;
+  const setReelSound = (on) => { reelSound = on; reelBtn.setAttribute("aria-pressed", String(on)); reelBtn.textContent = on ? "Pause the reel" : "Play the reel with sound"; };
+  function reelGate(p) {
+    const inBeat = p >= 0.87 && p <= 0.945;
+    if (inBeat && !reduce) { if (!reelSound && reelV.paused) reelV.play().catch(() => {}); }
+    else if (!reelV.paused) { reelV.pause(); if (reelSound) { setReelSound(false); reelV.muted = true; } }
+  }
+  reelBtn.addEventListener("click", async () => {
+    if (reelSound) { reelV.pause(); reelV.muted = true; setReelSound(false); return; }
+    try { reelV.muted = false; reelV.currentTime = 0; await reelV.play(); setReelSound(true); }
+    catch { reelV.muted = true; reelBtn.textContent = "Couldn't start. Try again"; }
+  });
 
   // ---------------------------------------------------------------- the frame
   let sp = 0, target = 0, vel = 0, tt = 0;
@@ -244,6 +261,24 @@
       const lg = ctx.createLinearGradient(0, dbot, 0, dbot - lh); lg.addColorStop(0, `rgba(182,255,60,${0.35 + 0.4 * door})`); lg.addColorStop(1, "rgba(182,255,60,0)");
       ctx.fillStyle = lg; ctx.fillRect(dx - dw * 0.1, dbot - lh, dw * 0.2, lh);
       glow(dx, dbot, dw * (1 + door * 2), 0.14 + 0.2 * door);
+
+      // the monitor: the reel plays on a screen in the burrow
+      const monA = smooth(clamp((sp - 0.865) / 0.015)) * (1 - smooth(clamp((sp - 0.942) / 0.012)));
+      if (monA > 0.002) {
+        const mw = small ? W * 0.88 : Math.min(W * 0.46, 660), mh = mw * 9 / 16, pad = small ? 8 : 12;
+        const mx = (W - mw) / 2, my = deskY - mh - (small ? 26 : 40);
+        MON.x = mx; MON.y = my; MON.w = mw; MON.h = mh;
+        ctx.save(); ctx.globalAlpha = monA;
+        glow(W / 2, my + mh / 2, mw * 0.85, 0.2);
+        ctx.fillStyle = "#050805"; ctx.fillRect(W / 2 - mw * 0.1, my + mh, mw * 0.2, deskY - (my + mh));
+        ctx.fillRect(W / 2 - mw * 0.18, deskY - 5, mw * 0.36, 5);
+        ctx.fillStyle = "#070a07"; ctx.fillRect(mx - pad, my - pad, mw + pad * 2, mh + pad * 2);
+        ctx.strokeStyle = "rgba(182,255,60,0.55)"; ctx.lineWidth = 1.5; ctx.strokeRect(mx - pad + 0.5, my - pad + 0.5, mw + pad * 2 - 1, mh + pad * 2 - 1);
+        const src = reelV.readyState >= 2 ? reelV : (posterImg.complete && posterImg.naturalWidth ? posterImg : null);
+        if (src) ctx.drawImage(src, mx, my, mw, mh); else { ctx.fillStyle = "#0b1a12"; ctx.fillRect(mx, my, mw, mh); }
+        ctx.fillStyle = "rgba(0,0,0,0.12)"; for (let y = my; y < my + mh; y += 3) ctx.fillRect(mx, y, mw, 1);
+        ctx.restore();
+      }
     }
 
     // dust in the light; speed of scrolling stirs it
@@ -289,6 +324,8 @@
     F.pointer.style.transform = `translate(${bx - (1 - c) * 240}px, ${by - 10 + (1 - c) * 46}px)`;
     F.pointer.style.opacity = p > 0.845 ? "1" : "0";
     submit.classList.toggle("aim", c >= 1);
+    reelGate(p);
+    if (MON.w) { reelBtn.style.left = `${MON.x + 16 - 0}px`; reelBtn.style.top = `${MON.y + MON.h - 60}px`; }
     mapMark.style.top = `${p * 100}%`;
     mapLinks.forEach((a, i) => { const next = WAYPOINTS[i + 1] ? WAYPOINTS[i + 1][1] : 2, on = p >= WAYPOINTS[i][1] - 0.02 && p < next - 0.02; on ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"); });
   }

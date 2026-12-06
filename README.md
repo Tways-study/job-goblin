@@ -219,6 +219,8 @@ scores. The system is written down in [`DESIGN.md`](DESIGN.md) and the product p
 
 <p align="center"><sub>The <a href="https://tways-study.github.io/job-goblin/film/">scroll film</a> drops down a goblin's burrow, from the hunt to the scored hoard to the form it won't submit.</sub></p>
 
+Both pages carry the 30-second reel: on the [landing page](https://tways-study.github.io/job-goblin/) it sits under the hero, and in the film it plays on a monitor at the bench. It starts muted and only plays while on screen; the button turns the sound on. The web copy in `site/media/` is a 3 MB encode of the 372 MB master.
+
 The landing page and the film live in [`site/`](site) and deploy to GitHub Pages on every push that
 touches that folder. They use the MIT-licensed [scroll-craft](https://github.com/nateherkai/scroll-craft)
 engine (vendored in `site/vendor/`, license included), and every listing on them is made up.

@@ -57,6 +57,14 @@
       <div class="surface-bar"><span>Today</span><span class="surface-note">sample</span></div>
       <ol class="ledger" id="today-ledger"></ol>
     </div>
+    <figure class="surface reel" id="reel">
+      <figcaption class="surface-bar"><span>Reel</span><span class="surface-note">30 s · with sound</span></figcaption>
+      <div class="reel-screen">
+        <video id="reel-video" src="media/reel.mp4" poster="media/reel-poster.jpg" preload="metadata" muted loop playsinline aria-describedby="reel-desc"></video>
+        <button type="button" class="btn btn-paint reel-play" id="reel-play" aria-pressed="false">Play with sound</button>
+      </div>
+      <p class="sr-only" id="reel-desc">A 30 second reel with music and no speech: Job Goblin collects listings, scores them against a resume, fills an application form, and stops before Submit.</p>
+    </figure>
   </section>
 
   <!-- HUNT: the log fills as you scroll -->

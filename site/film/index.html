@@ -62,7 +62,7 @@
     </div>
   </section>
 
-  <section class="beat at-form" data-in="0.775" data-out="0.895">
+  <section class="beat at-form" data-in="0.755" data-out="0.85">
     <div class="beat-in form-wrap">
       <div class="form-copy">
         <h2 class="h-lg">It writes the letter and fills the form.</h2>
@@ -85,7 +85,14 @@
     </div>
   </section>
 
-  <section class="beat at-c" data-in="0.925" data-out="2">
+  <section class="beat at-reel" data-in="0.875" data-out="0.94">
+    <div class="beat-in">
+      <h2 class="h-md">Thirty seconds, with sound.</h2>
+    </div>
+    <button type="button" class="btn btn-paint reel-btn" id="reel-btn" aria-pressed="false" aria-describedby="reel-desc">Play the reel with sound</button>
+  </section>
+
+  <section class="beat at-c" data-in="0.955" data-out="2">
     <div class="beat-in close">
       <h2 class="h-lg">Run it on your own machine.</h2>
       <div class="code">
@@ -100,6 +107,8 @@ job-goblin gui</code></pre>
   </section>
 </div>
 
+<video id="reel-src" src="../media/reel.mp4" poster="../media/reel-poster.jpg" preload="metadata" muted loop playsinline aria-hidden="true" tabindex="-1"></video>
+<p class="sr-only" id="reel-desc">A 30 second reel with music and no speech: Job Goblin collects listings, scores them against a resume, fills an application form, and stops before Submit.</p>
 <div id="track" aria-hidden="true"></div>
 
 <div class="sr-only" id="transcript" tabindex="-1">

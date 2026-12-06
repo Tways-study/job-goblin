@@ -234,6 +234,24 @@
   }
 
   // ---------------------------------------------------------------- run: copy + prompt
+  // ---------------------------------------------------------------- reel
+  const rv = $("#reel-video"), rp = $("#reel-play");
+  if (rv && rp) {
+    let active = false;
+    const setActive = (on) => { active = on; rp.setAttribute("aria-pressed", String(on)); rp.textContent = on ? "Pause" : "Play with sound"; };
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) { if (!active) rv.play().catch(() => {}); } else rv.pause();
+      }, { threshold: 0.35 }).observe(rv);
+    }
+    rp.addEventListener("click", async () => {
+      if (active) { rv.pause(); setActive(false); return; }
+      try { rv.muted = false; rv.currentTime = 0; rv.controls = true; await rv.play(); setActive(true); }
+      catch { rv.muted = true; rv.controls = false; rp.textContent = "Couldn't start. Try again"; }
+    });
+    rv.addEventListener("pause", () => { if (active && !rv.ended) { setActive(false); rv.muted = true; rv.controls = false; } });
+  }
+
   const copyBtn = $("#copy"), tip = copyBtn.nextElementSibling;
   let copyTimer;
   async function copyInstall() {
