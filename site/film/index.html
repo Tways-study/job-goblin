@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Job Goblin · down the burrow</title>
+<meta name="description" content="One unbroken scroll down a goblin's burrow: the hunt, the hoard, the scoring, and the application it will not submit for you.">
+<meta name="theme-color" content="#0a0e0a">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="film.css">
+</head>
+<body>
+<a class="skip" href="#transcript">Skip to the text version</a>
+
+<canvas id="world" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="mark" href="../" aria-label="Job Goblin overview page">
+    <svg viewBox="0 53 200 150" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 143 A16 16 0 0 1 28 127 L0 53 L52 93 A56 56 0 0 1 148 93 L200 53 L172 127 A16 16 0 0 1 188 143 L188 187 A16 16 0 0 1 172 203 L28 203 A16 16 0 0 1 12 187 Z M67 109 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M107 109 a13 13 0 1 0 26 0 a13 13 0 1 0 -26 0 Z M40 146 h96 a8 8 0 0 1 0 16 h-96 a8 8 0 0 1 0-16 Z"/></svg>
+    <span>Job Goblin</span>
+  </a>
+  <a class="cta" href="https://github.com/Tways-study/job-goblin">See the code on GitHub</a>
+</header>
+
+<nav class="map" aria-label="Depth">
+  <ol id="map"></ol>
+  <p class="depth" aria-hidden="true"><span id="depth">0.0</span> m</p>
+</nav>
+
+<div class="beats">
+  <section class="beat at-bl" data-in="0" data-out="0.105">
+    <div class="beat-in">
+      <h1 class="h-xl">Job Goblin hunts the listings. You click Submit.</h1>
+      <p class="lede">A local tool that scrapes tech jobs, scores each one against your resume, and prepares the application for you to review.</p>
+    </div>
+  </section>
+
+  <section class="beat at-l" data-in="0.135" data-out="0.295">
+    <div class="beat-in">
+      <p class="count"><span id="count">0</span><small>listings, and still falling</small></p>
+      <p class="line">Company pages, RemoteOK, Indeed, Kalibrr, JobStreet. Read for you, deduplicated, piled in one place.</p>
+    </div>
+  </section>
+
+  <section class="beat at-r" data-in="0.315" data-out="0.41">
+    <div class="beat-in">
+      <h2 class="h-lg">Reading all of them is a part-time job nobody pays for.</h2>
+    </div>
+  </section>
+
+  <section class="beat at-tl" data-in="0.43" data-out="0.5">
+    <div class="beat-in">
+      <h2 class="h-md">Every listing, scored against your resume.</h2>
+      <p class="line">0 to 100, with the reasons.</p>
+    </div>
+  </section>
+
+  <section class="beat at-t peak" data-in="0.585" data-out="0.70">
+    <div class="beat-in">
+      <h2 class="h-lg"><span id="keep-n">5</span> strong matches.<br>The other <span id="rest-n">103</span> can wait.</h2>
+    </div>
+  </section>
+
+  <section class="beat at-form" data-in="0.775" data-out="0.895">
+    <div class="beat-in form-wrap">
+      <div class="form-copy">
+        <h2 class="h-lg">It writes the letter and fills the form.</h2>
+        <p class="line strong">It never presses Submit. That part is yours.</p>
+      </div>
+      <form class="screen" id="form" aria-label="Sample application form" novalidate>
+        <div class="screen-bar"><span id="form-title">Apply</span><span class="screen-note">sample form</span></div>
+        <div class="screen-body">
+          <label class="field"><span>Full name</span><input id="f-name" readonly tabindex="-1"></label>
+          <label class="field"><span>Email</span><input id="f-email" readonly tabindex="-1"></label>
+          <div class="field"><span>Resume</span><p class="file" id="f-file"><span class="chip">resume.pdf</span></p></div>
+          <label class="field"><span>Cover letter</span><textarea id="f-letter" rows="4" readonly tabindex="-1"></textarea></label>
+          <div class="foot">
+            <span class="pointer" id="pointer" aria-hidden="true"></span>
+            <button type="button" class="btn" id="submit">Submit application</button>
+            <p class="note" id="note" role="status"></p>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="beat at-c" data-in="0.925" data-out="2">
+    <div class="beat-in close">
+      <h2 class="h-lg">Run it on your own machine.</h2>
+      <div class="code">
+        <pre><code id="install">git clone https://github.com/Tways-study/job-goblin.git
+cd job-goblin && pip install -r requirements.txt
+job-goblin gui</code></pre>
+        <span class="copy"><button type="button" class="btn btn-sm" id="copy" aria-label="Copy install commands">Copy</button><span class="tip" role="status"></span></span>
+      </div>
+      <a class="btn btn-paint" href="https://github.com/Tways-study/job-goblin">See the code on GitHub</a>
+      <p class="fine">Needs Python 3.12 and your own Claude or Meta key. Everything on this page is sample data. <a href="../">Back to the overview</a></p>
+    </div>
+  </section>
+</div>
+
+<div id="track" aria-hidden="true"></div>
+
+<div class="sr-only" id="transcript" tabindex="-1">
+  <h2>Text version</h2>
+  <p>Job Goblin hunts the listings. You click Submit. It scrapes tech jobs from company pages, RemoteOK, Indeed, Kalibrr and JobStreet, scores each against your resume from 0 to 100 with reasons, writes the cover letter, fills the application form, and never presses Submit.</p>
+  <p>In this sample, 108 listings are scored and 5 strong matches remain. Run it locally: git clone https://github.com/Tways-study/job-goblin.git, then pip install -r requirements.txt, then job-goblin gui.</p>
+  <p><a href="https://github.com/Tways-study/job-goblin">See the code on GitHub</a></p>
+</div>
+<noscript><p class="nojs">This page is a scroll film and needs JavaScript. <a href="../">Open the overview page</a> or <a href="https://github.com/Tways-study/job-goblin">see the code on GitHub</a>.</p></noscript>
+<script src="film.js"></script>
+</body>
+</html>
