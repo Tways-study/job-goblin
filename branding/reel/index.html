@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Goblin — Reel</title>
+<link rel="icon" href="/frontend/public/favicon.svg">
+<link rel="stylesheet" href="reel.css">
+</head>
+<body>
+<!--
+  A 30-second motion reel for Job Goblin, built from the product's own tokens, type, icons and mark.
+  Serve the repo root over HTTP (render.py does this) and open /branding/reel/.
+  Preview: click Play (plays out/music.wav in sync). Render: ?render=1, driven frame by frame by render.py.
+-->
+<div id="viewport">
+<div id="stage">
+  <div id="bg"><div id="glow"></div><svg id="grid" width="1920" height="1080" aria-hidden="true"></svg></div>
+
+  <div id="cam"><div id="shake">
+
+    <!-- 0–4 s: boot -->
+    <section id="s-intro" class="scene">
+      <div class="eyes"><i></i><i></i></div>
+      <div class="prompt-line"><span class="pl-hl"></span><span class="pr">goblin@burrow:~$&nbsp;</span><span class="typed"></span><span class="caret"></span></div>
+      <div class="intro-sub">// hunts tech jobs and internships while you sleep</div>
+    </section>
+
+    <!-- 4–8 s: the hunt -->
+    <section id="s-hunt" class="scene">
+      <div class="sources"></div>
+      <div class="sparks"></div>
+      <div class="slams">
+        <div class="mask"><div class="slam">Hunts</div></div>
+        <div class="mask"><div class="slam">the</div></div>
+        <div class="mask"><div class="slam">listings<b>.</b></div></div>
+      </div>
+      <div class="count-label">jobs collected</div>
+    </section>
+
+    <!-- 6.4–12 s: the ledger -->
+    <section id="s-ledger" class="scene">
+      <div class="led-head">
+        <div class="stats"><span class="stat"><b id="counter">000</b><span class="sl">jobs collected</span></span><span class="sep"></span><span class="stat"><b id="scored">0</b> scored</span><span class="sep"></span><span class="stat"><b>6</b> best matches</span></div>
+        <div class="led-title"><span class="lt-a">Best matches</span><span class="lt-b"></span></div>
+        <div class="rule"><i></i><i></i><span></span></div>
+      </div>
+      <div class="rows"></div>
+    </section>
+
+    <!-- 12–16 s: why it fits -->
+    <section id="s-drawer" class="scene">
+      <div class="dr-title"></div>
+      <div class="dr-meta">Achieve Without Borders, Inc. (AWB) · Makati, Philippines · Indeed · 4d ago</div>
+      <div class="dr-tag"><span class="tag tag-hot">Internship</span></div>
+      <div class="dr-score"><div class="big">88</div><div class="gauge g-big"></div></div>
+      <div class="dr-btns">
+        <span class="btn">Open posting <svg class="icon" viewBox="0 0 24 24"><path data-i="ext"/></svg></span>
+        <span class="btn btn-lime" id="prep-btn"><svg class="icon spark" viewBox="0 0 24 24"><path data-i="spark"/></svg> Prepare application<i class="ripple"></i></span>
+        <span class="btn btn-ghost"><svg class="icon" viewBox="0 0 24 24"><path data-i="play"/></svg> Fill form in browser</span>
+      </div>
+      <div class="rule dr-rule"><i></i><i></i><span></span></div>
+      <div class="dr-bars">
+        <div class="h">88% match</div>
+      </div>
+      <div class="dr-why">
+        <div class="h">Why it fits</div>
+        <ul class="checks"></ul>
+        <div class="h h2">Skills to brush up on</div>
+        <div class="gaps"></div>
+      </div>
+      <svg class="cursor" id="cursor1" viewBox="0 0 28 28"><path d="M5 3 L5 22 L10 17.5 L13.5 25 L17 23.5 L13.6 16.2 L20.5 16.2 Z"/></svg>
+    </section>
+
+    <!-- 16–20 s: prepared, then left for you -->
+    <section id="s-prep" class="scene">
+      <div class="ticket"><svg class="icon spark" viewBox="0 0 24 24"><path data-i="spark"/></svg><span class="tk-a">Preparing application</span><span class="tk-b">Ready for your review</span><span class="dots"><i></i><i></i><i></i></span></div>
+      <div class="panel p-letter">
+        <div class="frame"><i></i><i></i><i></i><i></i></div>
+        <div class="p-h">Cover letter <span>drafted from your resume</span></div>
+        <div class="letter"><span class="lt"></span><span class="lcaret"></span></div>
+        <div class="skel"></div>
+      </div>
+      <div class="panel p-form">
+        <div class="frame"><i></i><i></i><i></i><i></i></div>
+        <div class="p-h">Application form <span>Greenhouse</span></div>
+        <div class="fields"></div>
+        <div class="submit-wrap">
+          <span class="note">// stops here. your call.</span>
+          <span class="btn btn-submit" id="submit-btn">Submit application</span>
+        </div>
+      </div>
+      <svg class="cursor" id="cursor2" viewBox="0 0 28 28"><path d="M5 3 L5 22 L10 17.5 L13.5 25 L17 23.5 L13.6 16.2 L20.5 16.2 Z"/></svg>
+    </section>
+
+    <!-- 21–24 s: pipeline -->
+    <section id="s-pipe" class="scene">
+      <div class="pp-head"><div class="pp-t">Pipeline</div><div class="pp-s">Every stage, tracked. You move the cards.</div></div>
+      <div class="lanes"></div>
+      <div class="confetti"></div>
+    </section>
+
+    <!-- 24–26 s: the promises -->
+    <section id="s-feat" class="scene">
+      <div class="quads"></div>
+      <div class="cross"><i class="h"></i><i class="v"></i></div>
+    </section>
+
+    <!-- 26–30 s: lockup -->
+    <section id="s-logo" class="scene">
+      <div class="logo-glow"></div>
+      <svg id="lockup" viewBox="-10 30 993 190" aria-label="Job Goblin">
+        <g id="mark">
+          <path class="ear earL" d="M28 127 L0 53 L52 93 Z"/>
+          <path class="ear earR" d="M172 127 L200 53 L148 93 Z"/>
+          <path class="core" d="M12 143 A16 16 0 0 1 28 127 L52 93 A56 56 0 0 1 148 93 L172 127 A16 16 0 0 1 188 143 L188 187 A16 16 0 0 1 172 203 L28 203 A16 16 0 0 1 12 187 Z"/>
+          <circle class="eye" cx="80" cy="109" r="10"/>
+          <circle class="eye" cx="120" cy="109" r="10"/>
+          <rect class="mouth m1" x="40" y="150" width="77" height="10" rx="5"/>
+          <rect class="mouth m2" x="40" y="174" width="53" height="10" rx="5"/>
+        </g>
+        <g id="word" transform="translate(256 178)"></g>
+      </svg>
+      <div class="tagline"><span class="tg"></span><span class="tcaret"></span></div>
+      <div class="cta"><span class="pr">$</span> job-goblin gui</div>
+    </section>
+
+  </div></div>
+
+  <div id="over"><div id="shake2">
+    <!-- 20–21 s: you click Submit -->
+    <section id="s-slam" class="scene">
+      <div class="flood"></div>
+      <div class="rings"><i></i><i></i><i></i></div>
+      <div class="you">
+        <div class="mask"><div class="w">You</div></div>
+        <div class="mask"><div class="w">click</div></div>
+        <div class="mask"><div class="w">Submit.</div></div>
+      </div>
+    </section>
+    <div class="wipe"></div>
+  </div></div>
+
+  <div id="flash"></div>
+  <div id="vignette"></div>
+  <div id="grain"></div>
+  <div id="black"></div>
+  <div id="hud">
+    <i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i>
+    <div class="hud-tl"><svg viewBox="0 53 200 150"><path fill-rule="evenodd" d="M12 143 A16 16 0 0 1 28 127 L0 53 L52 93 A56 56 0 0 1 148 93 L200 53 L172 127 A16 16 0 0 1 188 143 L188 187 A16 16 0 0 1 172 203 L28 203 A16 16 0 0 1 12 187 Z M70 109 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z M110 109 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z M40 150 h72 a5 5 0 0 1 0 10 h-72 a5 5 0 0 1 0-10 Z M40 174 h48 a5 5 0 0 1 0 10 h-48 a5 5 0 0 1 0-10 Z"/></svg>JOB GOBLIN <span>/ REEL 01</span></div>
+    <div class="hud-tr"><span id="sec-n">00</span> <span id="sec-l">BOOT</span></div>
+    <div class="hud-bl"><span id="tc">00:00:00</span> <span class="beat"><i></i><i></i><i></i><i></i></span> <span id="bar">BAR 01</span></div>
+    <div class="hud-br">127.0.0.1:8765 <span class="lamp"></span></div>
+  </div>
+</div>
+</div>
+<button id="play" type="button">▶ Play with sound</button>
+
+<script src="/frontend/node_modules/gsap/dist/gsap.min.js"></script>
+<script src="assets.js"></script>
+<script src="reel.js"></script>
+</body>
+</html>

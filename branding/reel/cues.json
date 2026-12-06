@@ -1,0 +1,31 @@
+{
+  "_note": "Single source of truth for timing. music.py builds the track from it and reel.js reads it, so motion and sound share every hit. 120 BPM: 1 beat = 0.5 s = 30 frames at 60 fps; 1 bar = 2 s.",
+  "bpm": 120,
+  "duration": 30,
+  "fps": 60,
+  "chords": ["Am", "F", "Am", "F", "C", "G", "Am", "F", "C", "G", "Am", "F", "C", "G", "Am"],
+  "sections": {
+    "intro":   [0, 4],
+    "hunt":    [4, 12],
+    "score":   [12, 19],
+    "break":   [19, 20],
+    "submit":  [20, 26],
+    "outro":   [26, 30]
+  },
+  "drums": [[4, 11], [12, 19], [20, 26]],
+  "roll": [11, 12],
+  "typing": { "prompt": "goblin@burrow:~$ ", "text": "job-goblin scrape", "start": 1.0, "step": 0.125 },
+  "enter": 3.5,
+  "impacts": [4, 12, 20, 26, 28],
+  "whooshes": [3.6, 6.4, 11.75, 15.6, 20.9, 23.9, 25.75],
+  "pops": [4.0, 4.06, 4.12, 4.18, 4.25, 4.31, 4.37, 4.43, 6.5, 6.62, 6.75, 6.87, 7.0, 7.12, 15.0, 15.25, 15.5, 21.25, 21.37, 21.5, 21.62],
+  "scoreRows": [8.0, 8.5, 9.0, 9.5, 10.0, 10.5],
+  "bars": [12.5, 13.0, 13.5, 14.0],
+  "checks": [14.0, 14.5, 15.0],
+  "press": 16.0,
+  "fields": [17.0, 17.25, 17.5, 17.75, 18.0],
+  "click": 20.0,
+  "hops": [21.5, 22.0, 22.5, 23.0],
+  "features": [24.0, 24.5, 25.0, 25.5],
+  "logo": { "head": 26.0, "ears": 26.25, "eyes": 26.5, "mouth": [26.75, 27.0], "word": 27.0, "tagline": 28.0, "blink": 29.0 }
+}
