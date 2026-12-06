@@ -60,6 +60,22 @@ job-goblin login kalibrr
 The session lives in `data/browser_profile` (gitignored). JobStreet blocks plain HTTP and may still
 block headless access; if so the source logs a warning and the run continues.
 
+## Run the app
+
+Every time you want to use it (after the one-time setup above):
+
+```bash
+cd /path/to/job-goblin
+source .venv/bin/activate     # makes the job-goblin command available
+job-goblin gui                # starts the app at http://127.0.0.1:8765 and opens your browser
+```
+
+- Stop it with `Ctrl+C` in the terminal.
+- `job-goblin gui --no-open` starts the server without opening a browser window.
+- `job-goblin gui --port 9000` uses another port if 8765 is busy.
+- If you see `command not found: job-goblin`, the virtual environment isn't active. Run the `source` line again.
+- If scoring or insights fail with a key error, check `.env`: the provider in `JOB_GOBLIN_PROVIDER` must match the key you filled in.
+
 ## Usage
 ```bash
 job-goblin scrape --limit 20      # fetch, dedupe, store in data/jobs.db
