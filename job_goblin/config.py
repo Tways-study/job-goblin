@@ -23,6 +23,10 @@ PROVIDERS: dict[str, dict[str, Any]] = {
     "meta": {"label": "Meta", "key_var": "MODEL_API_KEY", "key_prefix": "LLM_",
              "default_model": "muse-spark-1.3", "model_prefix": "muse-",
              "base_url": "https://api.meta.ai"},  # no /v1: the Anthropic SDK appends it
+    # Not Anthropic-compatible: llm.py talks to Gemini's REST API directly (httpx).
+    "gemini": {"label": "Gemini", "key_var": "GEMINI_API_KEY", "key_prefix": "AIza",
+               "default_model": "gemini-3.5-flash-lite", "model_prefix": "gemini-",
+               "base_url": "https://generativelanguage.googleapis.com/v1beta"},
 }
 
 load_dotenv(ROOT / ".env")

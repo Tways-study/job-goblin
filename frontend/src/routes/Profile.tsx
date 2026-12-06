@@ -119,9 +119,9 @@ export function ProfileView() {
       {prefs && <Section id="prefs-h" title="What you want"><PreferencesForm prefs={prefs} /></Section>}
 
       <Section id="key-h" title="AI API key" aside={<span className={`tag ${s.has_key ? "tag-hot" : "tag-alert"}`}>{s.has_key ? "Connected" : "Missing"}</span>}>
-        <p className="note mb-3">Used for scoring, cover letters and insights ({ai}, model {s.model}). Your resume and job text are sent to that provider. A Claude (sk-ant-) or Meta (LLM_) key works; saving one switches to it. Stored in .env on this computer only.</p>
+        <p className="note mb-3">Used for scoring, cover letters and insights ({ai}, model {s.model}). Your resume and job text are sent to that provider. A Claude (sk-ant-), Meta (LLM_) or Gemini (AIza) key works; saving one switches to it. Stored in .env on this computer only.</p>
         <div className="actions">
-          <input ref={key} className="grow basis-60" type="password" autoComplete="off" aria-label="AI API key" placeholder={s.has_key ? "Key saved. Paste a new one to replace it" : "sk-ant-… or LLM_…"} />
+          <input ref={key} className="grow basis-60" type="password" autoComplete="off" aria-label="AI API key" placeholder={s.has_key ? "Key saved. Paste a new one to replace it" : "sk-ant-…, LLM_… or AIza…"} />
           <button type="button" className="btn btn-ink" onClick={saveKey}>Save key</button>
         </div>
       </Section>

@@ -138,10 +138,11 @@ def test_meta_contributor_cost(meta, monkeypatch):
 @pytest.mark.parametrize("key,var,prov", [
     ("LLM_123_abcdefghijklmnop", "MODEL_API_KEY", "meta"),
     ("sk-ant-abcdefghijklmnop", "ANTHROPIC_API_KEY", "anthropic"),
+    ("AIzaSyabcdefghijklmnopqrstuvwxyz", "GEMINI_API_KEY", "gemini"),
 ])
 def test_save_key_switches_provider(monkeypatch, tmp_path, key, var, prov):
     monkeypatch.setattr(config, "ROOT", tmp_path)
-    for name in ("ANTHROPIC_API_KEY", "MODEL_API_KEY", "JOB_GOBLIN_PROVIDER"):
+    for name in ("ANTHROPIC_API_KEY", "MODEL_API_KEY", "GEMINI_API_KEY", "JOB_GOBLIN_PROVIDER"):
         monkeypatch.setenv(name, "")  # registered so the endpoint's writes are undone
     env = tmp_path / ".env"
     env.write_text("OTHER_SETTING=keep\nJOB_GOBLIN_PROVIDER=old\n")
@@ -164,3 +165,82 @@ def test_status_survives_mismatched_model(meta, monkeypatch, tmp_path):
     monkeypatch.setenv("JOB_GOBLIN_MODEL", "claude-sonnet-5-5")
     r = TestClient(server.app).get("/api/status")
     assert r.status_code == 200 and r.json()["provider_label"] == "Meta"
+
+
+# ---------------------------------------------------------------- Gemini
+
+@pytest.fixture
+def gemini(monkeypatch, tmp_path):
+    monkeypatch.setattr(db, "_engine", db.get_engine(tmp_path / "t.db"))
+    monkeypatch.setenv("JOB_GOBLIN_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "AIzaSy" + "x" * 33)
+    state = NS(sent=[], reply={"candidates": [{"finishReason": "STOP", "content": {"parts": [
+        {"text": "thinking...", "thought": True}, {"text": '{"score": 7}'}]}}],
+        "usageMetadata": {"promptTokenCount": 100, "cachedContentTokenCount": 40,
+                          "candidatesTokenCount": 5, "thoughtsTokenCount": 20}})
+
+    def post(path, payload):
+        state.sent.append((path, payload))
+        return state.reply
+
+    monkeypatch.setattr(llm, "_gemini_post", post)
+    return state
+
+
+def test_gemini_default_model(gemini):
+    assert config.model_name() == "gemini-3.5-flash-lite"
+
+
+def test_gemini_rejects_claude_model(gemini, monkeypatch):
+    monkeypatch.setenv("JOB_GOBLIN_MODEL", "claude-sonnet-5-5")
+    with pytest.raises(config.ConfigError, match="JOB_GOBLIN_MODEL"):
+        config.model_name()
+
+
+def test_gemini_call_json(gemini):
+    schema = {"type": "object", "properties": {"score": {"type": "integer"}}, "required": ["score"]}
+    assert llm.call_json("t", "sys", "user", schema, cached_context="profile") == {"score": 7}
+    path, body = gemini.sent[0]
+    assert path == "models/gemini-3.5-flash-lite:generateContent"
+    assert [p["text"] for p in body["systemInstruction"]["parts"]] == ["sys", "profile"]
+    assert body["generationConfig"]["responseJsonSchema"] == schema
+    assert body["generationConfig"]["responseMimeType"] == "application/json"
+
+
+def test_gemini_usage_logged_free(gemini):
+    from sqlmodel import select
+    from job_goblin.models import UsageLog
+    llm.call_text("t", "sys", "user")
+    with db.session() as s:
+        row = s.exec(select(UsageLog)).one()
+    assert (row.input_tokens, row.output_tokens, row.cache_read_tokens) == (60, 25, 40)
+    assert row.cost_usd == 0
+
+
+def test_gemini_text_skips_thinking_parts(gemini):
+    gemini.reply["candidates"][0]["content"]["parts"][1]["text"] = "hello"
+    assert llm.call_text("t", "sys", "user") == "hello"
+    assert "responseJsonSchema" not in gemini.sent[0][1]["generationConfig"]
+
+
+def test_gemini_json_missing_field_raises(gemini):
+    schema = {"type": "object", "properties": {"nope": {"type": "string"}}, "required": ["nope"]}
+    with pytest.raises(RuntimeError, match="structured"):
+        llm.call_json("t", "sys", "user", schema)
+
+
+@pytest.mark.parametrize("reason", ["MAX_TOKENS", "SAFETY"])
+def test_gemini_unfinished_raises(gemini, reason):
+    gemini.reply["candidates"][0]["finishReason"] = reason
+    with pytest.raises(RuntimeError, match=reason):
+        llm.call_text("t", "sys", "user")
+
+
+def test_gemini_rate_limit_message(gemini, monkeypatch):
+    import httpx
+    monkeypatch.undo()
+    monkeypatch.setenv("GEMINI_API_KEY", "AIzaSy" + "x" * 33)
+    monkeypatch.setenv("JOB_GOBLIN_PROVIDER", "gemini")
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: httpx.Response(429, json={"error": {"message": "quota"}}))
+    with pytest.raises(RuntimeError, match="rate limit"):
+        llm._gemini_post("models/x:generateContent", {})

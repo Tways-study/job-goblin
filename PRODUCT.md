@@ -27,7 +27,7 @@ Local single-user app at 127.0.0.1: a FastAPI backend plus a React, Tailwind and
 - Sources: company boards (Greenhouse/Lever/Ashby), RemoteOK, Indeed/Glassdoor, Kalibrr, JobStreet. Each fails independently.
 - Never auto-submits. Outreach never contacts or looks anyone up; contact details are typed in by hand. No LinkedIn scraping.
 - Personal data stays local in `data/`. The GUI binds to 127.0.0.1 only.
-- AI provider is Claude or Meta, switchable.
+- AI provider is Claude, Meta or Gemini, switchable.
 - Scraped text is untrusted and is rendered only as text.
 - Frontend stack: React + Tailwind v4 + GSAP (ScrollSmoother), source in `frontend/`, built output committed to `job_goblin/web/`.
 - Application stages: saved, prepared, applied, interview, offer, rejected. There is no dismiss/hide state.

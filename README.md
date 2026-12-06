@@ -44,11 +44,14 @@ mkdir -p data && cp /path/to/your_resume.pdf data/resume.pdf
 |---|---|---|
 | Claude (default) | `ANTHROPIC_API_KEY=` | `claude-sonnet-5-5` |
 | Meta Model API | `JOB_GOBLIN_PROVIDER=meta` and `MODEL_API_KEY=` | `muse-spark-1.3` |
+| Google Gemini | `JOB_GOBLIN_PROVIDER=gemini` and `GEMINI_API_KEY=` (key starts with `AIza`) | `gemini-3.5-flash-lite` |
 
 `.env.example` starts on Meta; to use Claude, set `JOB_GOBLIN_PROVIDER=anthropic` (or remove the line).
 Saving a key in the app's Profile screen also switches to that provider. Your resume text, job
 text and outreach details are sent to the active provider. `JOB_GOBLIN_MODEL` overrides the model;
 `muse-spark-1.3-contributor` costs much less but lets Meta train on what you send.
+Gemini's free tier needs no billing, but Google may use what you send to improve its products, including your
+resume, and the free tier is rate-limited. Cost shows as $0 for Gemini.
 
 Edit `config.yaml`: target roles, keywords, excluded titles, enabled sources, ATS board slugs, top-N for scoring.
 

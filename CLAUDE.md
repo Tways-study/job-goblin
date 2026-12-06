@@ -31,7 +31,7 @@ job-goblin dashboard                       # older Streamlit UI (app/dashboard.p
 
 No linter or formatter is configured. Python 3.12+. The frontend build output in `job_goblin/web/` is committed, so `job-goblin gui` needs no Node; rebuild after any change in `frontend/`.
 
-`score`, `insights` and `apply` need the active provider's key in `.env` (`ANTHROPIC_API_KEY`, or `MODEL_API_KEY` with `JOB_GOBLIN_PROVIDER=meta`); the profile they use is built from `data/resume.pdf`.
+`score`, `insights` and `apply` need the active provider's key in `.env` (`ANTHROPIC_API_KEY`, `MODEL_API_KEY` with `JOB_GOBLIN_PROVIDER=meta`, or `GEMINI_API_KEY` with `JOB_GOBLIN_PROVIDER=gemini`); the profile they use is built from `data/resume.pdf`.
 
 ## Product rules
 
@@ -56,7 +56,7 @@ Data flow:
 
 ### AI calls
 
-All go through `llm.call_json` (structured output) or `llm.call_text`. The provider (`JOB_GOBLIN_PROVIDER`: `anthropic` default, or `meta`) is defined in `config.PROVIDERS`; both use the `anthropic` SDK, Meta through its compatible Messages API. Meta only supports `tool_choice: auto`, so on Meta `call_json` uses `output_config.format` (JSON schema) and parses the text block; on Claude it forces a single tool. On Meta, `llm._create` also sets low effort and adds `max_tokens` headroom because its models always reason. Calls add prompt caching on the system prompt plus `profile_context()` (keep its output stable, it is the cached prefix) and write a `UsageLog` row priced from `llm.PRICES`. The model is the provider default, overridable with `JOB_GOBLIN_MODEL`. Tests mock `call_json`/`call_text` or `llm._client`.
+All go through `llm.call_json` (structured output) or `llm.call_text`. The provider (`JOB_GOBLIN_PROVIDER`: `anthropic` default, `meta` or `gemini`) is defined in `config.PROVIDERS`; Claude and Meta use the `anthropic` SDK, Meta through its compatible Messages API. Gemini is not Anthropic-compatible, so `llm._gemini_generate` calls its REST `generateContent` with httpx (`responseJsonSchema` for `call_json`, thinking level low, key in the `x-goog-api-key` header, cost logged as $0 for the free tier); tests patch `llm._gemini_post`. Meta only supports `tool_choice: auto`, so on Meta `call_json` uses `output_config.format` (JSON schema) and parses the text block; on Claude it forces a single tool. On Meta, `llm._create` also sets low effort and adds `max_tokens` headroom because its models always reason. Calls add prompt caching on the system prompt plus `profile_context()` (keep its output stable, it is the cached prefix) and write a `UsageLog` row priced from `llm.PRICES`. The model is the provider default, overridable with `JOB_GOBLIN_MODEL`. Tests mock `call_json`/`call_text` or `llm._client`.
 
 ### Match breakdown
 
