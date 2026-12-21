@@ -70,7 +70,8 @@ These are product rules, not settings.
 
 - **Never auto-submits.** `apply/filler.py` only fills fields and uploads files. It clicks no buttons.
 - **Outreach never contacts or looks up anyone.** It drafts text and logs what you did. You type contact details in by hand.
-- **No LinkedIn scraping.**
+- **No LinkedIn scraping.** A site that refuses automated access (robots.txt or its terms) is skipped, with no workaround.
+- **Suspicious postings are flagged, not hidden.** Every job gets a source trust tier and red flags. A hard flag (fee request, messaging-app-only contact, bank or PIN request, URL shortener) keeps it out of AI scoring and puts a confirmation in front of the form filler. You can dismiss any flag.
 - **Everything personal stays on your machine** in `data/` (gitignored). `config.yaml` holds nothing personal.
 - **The app binds to `127.0.0.1` only**, and rejects requests with a foreign Host or Origin header.
 - **Scraped text is treated as untrusted.** It is rendered as plain text, never as HTML, and links are checked before they are opened.
@@ -163,6 +164,8 @@ job-goblin scrape --source kalibrr --verbose
 job-goblin score                  # keyword prefilter, then the model scores the top N
 job-goblin insights               # skill extraction, demand and gap, AI summary
 job-goblin apply <job_id>         # opens the browser, fills the form, STOPS for you to submit
+                                  # (add --confirm-flagged if the job has red flags)
+job-goblin recheck                # re-run the trust checks on every stored job
 job-goblin schedule               # optional daily scrape
 job-goblin gui                    # the app
 ```
@@ -251,11 +254,16 @@ docs/              README images
 data/              YOUR resume, database and sessions (gitignored)
 ```
 
+## What is next
+
+A draft plan for remote and global internship programs is in `docs/superpowers/plans/2026-12-21-remote-global-internship-programs.md`. Release notes are in `CHANGELOG.md`.
+
 ## Limits worth knowing
 
 - It was built and tested on Python 3.15 and needs 3.12 or newer.
 - Auto-filling covers Greenhouse, Lever and Ashby. Other forms you fill in yourself, with the cover letter ready to paste.
 - JobStreet blocks plain HTTP and can block headless browsers too, in which case that source is skipped for the run.
+- The trust checks are plain rules, not a guarantee. They catch the common scam wording and obvious mismatches. A posting with no flags is not proven safe, and a flag is a reason to look closer, not proof. Check the company yourself before you apply.
 - A job score is an opinion from a language model reading one resume and one listing. Treat it as a way to decide where to look first, not as a verdict.
 
 ---

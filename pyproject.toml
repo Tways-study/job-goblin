@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "job-goblin"
-version = "0.1.0"
+version = "0.2.0"
 description = "Job & internship finder, scorer and review-then-submit application helper"
 requires-python = ">=3.12"
 dependencies = [
