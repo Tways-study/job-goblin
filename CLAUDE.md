@@ -66,6 +66,10 @@ All go through `llm.call_json` (structured output) or `llm.call_text`. The provi
 
 SQLModel on SQLite (`data/jobs.db`); all tables are in `models.py`. There are no migrations: `create_all` creates missing tables but does not add columns to an existing database, so add new `job` columns to `db._migrate`. Tests use `db.get_engine(tmp_path / ...)` or monkeypatch `db._engine`.
 
+### Legitimacy
+
+`legitimacy.assess` (pure, no network, no AI) gives every Job a Source trust tier (`verified`/`listed`/`unverified`, from `SOURCE_TIERS`) and Red flags (hard: fee request, messaging-app-only contact, ID/bank request, URL shortener; soft: free-mail contact, ID-copy request, generic company, implausible intern pay, domain mismatch, non-HTTPS, thin text, repost). `db.upsert_jobs` stores them on every scrape and `run_scrape` ends with `db.recheck_jobs`; `job-goblin recheck` does it on demand. A hard flag keeps a Job out of AI scoring (`matching.select_for_scoring`); `apply` (CLI and API) needs `--confirm-flagged` / `confirm_flagged` for any Flagged Job. A user can dismiss one flag code on one Job (`flags_dismissed`), and re-scrapes never undo that. Thresholds live under `legitimacy:` in `config.yaml`. Add a new source's tier to `SOURCE_TIERS`. Vocabulary is in `GLOSSARY.md`. A site whose robots.txt or terms disallow automated access is skipped, with no workaround (`docs/sources-recon.md`).
+
 ### Sources
 
 Parsing lives in pure `parse_*` functions tested against `tests/fixtures/`. Fetching uses `Source.get` (delay, retries, user agent; HTML scrapers set `respect_robots = True`). Use `base.search_terms` and `base.apply_limit` so internships are not crowded out by full-time roles. JobStreet blocks plain HTTP and uses Playwright instead.

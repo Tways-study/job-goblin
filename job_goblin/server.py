@@ -149,7 +149,8 @@ def job_out(j: Job, status: str | None = None) -> dict:
             "remote": j.remote, "region": j.region, "source": j.source, "url": _safe_url(j.url),
             "score": j.score, "internship": j.is_internship, "salary": _salary(j),
             "posted_at": _iso(j.posted_at), "first_seen": _iso(j.first_seen),
-            "skills": j.skill_list()[:8], "status": status}
+            "skills": j.skill_list()[:8], "status": status,
+            "trust_tier": j.trust_tier, "flags": j.active_flags()}
 
 
 # ---------------------------------------------------------------- status / overview
@@ -262,17 +263,44 @@ def prepare(job_id: int):
     return start_task(f"prepare-{job_id}", work)
 
 
-@app.post("/api/jobs/{job_id}/apply")
-def open_form(job_id: int):
-    """Launch the review-then-submit browser in its own process. It stops before Submit."""
+class ApplyBody(BaseModel):
+    confirm_flagged: bool = False
+
+
+@app.post("/api/jobs/{job_id}/flags/{code}/dismiss")
+def dismiss_flag(job_id: int, code: str):
+    """Hide one red flag on one job. A re-scrape never brings it back."""
     with db.session() as s:
-        if not s.get(Job, job_id):
+        j = s.get(Job, job_id)
+        if not j:
             raise HTTPException(404, "no such job")
+        if code not in {f.get("code") for f in j.active_flags()}:
+            raise HTTPException(404, "no such flag on this job")
+        j.flags_dismissed = json.dumps([*json.loads(j.flags_dismissed or "[]"), code])
+        s.add(j)
+        s.commit()
+        return {"flags": j.active_flags()}
+
+
+@app.post("/api/jobs/{job_id}/apply")
+def open_form(job_id: int, body: ApplyBody | None = None):
+    """Launch the review-then-submit browser in its own process. It stops before Submit.
+    A job with active red flags needs confirm_flagged."""
+    confirm = bool(body and body.confirm_flagged)
+    with db.session() as s:
+        j = s.get(Job, job_id)
+        if not j:
+            raise HTTPException(404, "no such job")
+        if j.active_flags() and not confirm:
+            raise HTTPException(409, {"message": "This job has red flags; confirm to continue.",
+                                      "flags": j.active_flags()})
         a = s.exec(select(Application).where(Application.job_id == job_id)).first()
         if not (a and a.cover_letter):
             need_key()
-    proc = subprocess.Popen([sys.executable, "-m", "job_goblin.cli", "apply", str(job_id)],
-                            cwd=str(config.ROOT), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    cmd = [sys.executable, "-m", "job_goblin.cli", "apply", str(job_id)]
+    if confirm:
+        cmd.append("--confirm-flagged")
+    proc = subprocess.Popen(cmd, cwd=str(config.ROOT), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return {"pid": proc.pid}
 
 

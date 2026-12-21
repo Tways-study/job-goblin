@@ -23,6 +23,17 @@ def job_hash(company: str, title: str, location: str) -> str:
     return hashlib.sha1(f"{norm(company)}|{norm(title)}|{norm(location)}".encode()).hexdigest()
 
 
+_INTERN_RE = re.compile(r"\b(intern|internship|trainee|ojt|practicum|co-?op|apprentice(?:ship)?|work immersion)\b", re.I)
+_NOT_INTERN_RE = re.compile(r"\b(management trainee|graduate (?:program|programme|trainee))\b", re.I)
+
+
+def is_internship_title(title: str) -> bool:
+    """Fixed-term, learner-oriented roles (OJT, practicum, co-op...). Management-trainee and
+    graduate programs are full-time entry-level roles, not internships."""
+    t = title or ""
+    return bool(_INTERN_RE.search(t)) and not _NOT_INTERN_RE.search(t)
+
+
 class JobIn(BaseModel):
     """Normalized job produced by every source."""
     source: str
@@ -43,7 +54,7 @@ class JobIn(BaseModel):
 
     @property
     def is_internship(self) -> bool:
-        return bool(re.search(r"\b(intern|internship|trainee|ojt)\b", self.title.lower()))
+        return is_internship_title(self.title)
 
     @property
     def hash(self) -> str:
@@ -76,12 +87,22 @@ class Job(SQLModel, table=True):
     missing_skills: str = "[]"      # JSON list
     skills: Optional[str] = None    # JSON list once extracted (cached)
     match_breakdown: Optional[str] = None  # JSON: AI ratings for skills and culture
+    trust_tier: str = ""            # verified | listed | unverified | "" (not checked yet)
+    red_flags: str = "[]"           # JSON list of {code, severity, reason}
+    flags_dismissed: str = "[]"     # JSON list of flag codes the user dismissed
 
     def reasons(self) -> list[str]:
         return json.loads(self.score_reasons or "[]")
 
     def missing(self) -> list[str]:
         return json.loads(self.missing_skills or "[]")
+
+    def active_flags(self) -> list[dict]:
+        gone = set(json.loads(self.flags_dismissed or "[]"))
+        return [f for f in json.loads(self.red_flags or "[]") if f.get("code") not in gone]
+
+    def hard_flags(self) -> list[dict]:
+        return [f for f in self.active_flags() if f.get("severity") == "hard"]
 
     def breakdown(self) -> dict:
         return json.loads(self.match_breakdown or "{}")

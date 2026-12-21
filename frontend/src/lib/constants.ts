@@ -9,8 +9,10 @@ export const STATUS_LABEL = Object.fromEntries(STATUSES) as Record<Status, strin
 // A new source needs a label here (see CLAUDE.md).
 export const SOURCE_LABEL: Record<string, string> = {
   ats: "Company boards", remoteok: "RemoteOK", jobspy: "Indeed & Glassdoor", kalibrr: "Kalibrr", jobstreet: "JobStreet",
-  greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", indeed: "Indeed", glassdoor: "Glassdoor",
+  greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", indeed: "Indeed", glassdoor: "Glassdoor", workable: "Workable",
 };
+
+export const TIER_LABEL: Record<string, string> = { verified: "Verified source", listed: "Listed source", unverified: "Unverified source" };
 
 export const O_STATUS: [OStatus, string][] = [["planned", "To contact"], ["contacted", "Contacted"], ["replied", "Replied"], ["meeting", "Meeting set"], ["closed", "Closed"]];
 export const O_LABEL = Object.fromEntries(O_STATUS) as Record<OStatus, string>;

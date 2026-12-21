@@ -20,6 +20,7 @@ export function Jobs() {
     const r = jobs.filter(j =>
       (f.region === "all" || j.region === f.region) && (!f.intern || j.internship) &&
       (!f.min || (j.score ?? -1) >= f.min) && (f.source === "all" || j.source === f.source) &&
+      (f.tier === "all" || j.trust_tier === f.tier) && (!f.hideFlagged || j.flags.length === 0) &&
       (!needle || `${j.title} ${j.company} ${j.location} ${j.skills.join(" ")}`.toLowerCase().includes(needle)));
     const t = (x: string | null) => new Date(x || 0).getTime();
     if (f.sort === "match") r.sort((a, b) => (b.score ?? -1) - (a.score ?? -1) || t(b.first_seen) - t(a.first_seen));
@@ -32,7 +33,7 @@ export function Jobs() {
   useEntrance(ref);
   useEffect(() => { refreshEffects(); }, [results.length]);
 
-  const clear = () => { setQ(""); setFilters({ q: "", region: "all", intern: false, min: 0, source: "all" }); };
+  const clear = () => { setQ(""); setFilters({ q: "", region: "all", intern: false, min: 0, source: "all", tier: "all", hideFlagged: false }); };
 
   return (
     <div ref={ref} className="view">
@@ -55,6 +56,10 @@ export function Jobs() {
           <option value="all">All sources</option>
           {sources.map(s => <option key={s} value={s}>{SOURCE_LABEL[s] || s}</option>)}
         </select>
+        <select aria-label="Source trust" value={f.tier} onChange={e => setFilters({ tier: e.target.value as Filters["tier"] })}>
+          <option value="all">Any trust level</option><option value="verified">Verified</option><option value="listed">Listed</option><option value="unverified">Unverified</option>
+        </select>
+        <button type="button" className="toggle-btn" aria-pressed={f.hideFlagged} onClick={() => setFilters({ hideFlagged: !f.hideFlagged })}>Hide flagged</button>
         <select aria-label="Sort" value={f.sort} onChange={e => setFilters({ sort: e.target.value as Filters["sort"] })}>
           <option value="match">Best match</option><option value="new">Newest</option><option value="co">Company A–Z</option>
         </select>

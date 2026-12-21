@@ -43,7 +43,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [outreach, setOutreachState] = useState<Outreach[]>([]);
   const [route, setRoute] = useState<RouteKey>(readRoute);
-  const [filters, setFiltersState] = useState<Filters>({ q: "", region: "all", intern: false, min: 0, source: "all", sort: "match" });
+  const [filters, setFiltersState] = useState<Filters>({ q: "", region: "all", intern: false, min: 0, source: "all", sort: "match", tier: "all", hideFlagged: false });
   const [insightRegion, setInsightRegion] = useState<"all" | "ph" | "remote">("all");
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [busy, setBusy] = useState<string | null>(null);

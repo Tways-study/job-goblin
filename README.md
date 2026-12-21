@@ -51,7 +51,7 @@ application and send it myself.
 
 | Step | What happens | Where |
 |---|---|---|
-| **Hunt** | Scrapes Indeed PH, Glassdoor, JobStreet PH, Kalibrr, RemoteOK and public Greenhouse, Lever and Ashby boards. Each source fails on its own, and duplicates are merged by company, title and location. | `job-goblin scrape` |
+| **Hunt** | Scrapes Indeed PH, Glassdoor, JobStreet PH, Kalibrr, RemoteOK and public Greenhouse, Lever, Ashby and Workable boards. Every job gets a trust badge (verified, listed or unverified source) and a list of red flags such as fee requests or messaging-app-only contact; flagged jobs stay visible, skip AI scoring, and ask for confirmation before the form filler runs. Each source fails on its own, and duplicates are merged by company, title and location. | `job-goblin scrape` |
 | **Score** | A free keyword prefilter drops the obvious misses, then the model scores only the top N: 0 to 100 with reasons and skill gaps. | `job-goblin score` |
 | **Understand** | Four match bars per job (skills, pay, culture, location), plus market insights: which skills the listings ask for and which you lack. | Jobs drawer, Insights |
 | **Apply** | Writes the cover letter and screening answers, then fills Greenhouse, Lever and Ashby forms in a real browser and **stops for you**. | `job-goblin apply <id>` |

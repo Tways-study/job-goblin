@@ -83,7 +83,9 @@ def insights(days: int = 30, verbose: bool = False):
 
 
 @app.command()
-def apply(job_id: int, headless: bool = False, verbose: bool = False):
+def apply(job_id: int, headless: bool = False, verbose: bool = False,
+          confirm_flagged: bool = typer.Option(False, "--confirm-flagged",
+                                               help="Go ahead even though the job has red flags")):
     """Open the job in your browser profile, fill the form, and STOP for you to review and submit."""
     _setup(verbose)
     from .apply import filler, tailor, tracker
@@ -93,6 +95,10 @@ def apply(job_id: int, headless: bool = False, verbose: bool = False):
         job = s.get(Job, job_id)
         if not job:
             _fail(RuntimeError(f"No job with id {job_id}. Run `job-goblin scrape` first."))
+        flags = job.active_flags()
+        if flags and not confirm_flagged:
+            why = "; ".join(f["reason"] for f in flags)
+            _fail(RuntimeError(f"This job has red flags: {why} Re-run with --confirm-flagged to continue."))
         try:
             profile = load_profile()
             app_row = tracker.get_or_create(s, job_id)
@@ -104,6 +110,15 @@ def apply(job_id: int, headless: bool = False, verbose: bool = False):
         except config.ConfigError as e:
             _fail(e)
         typer.echo("If you submitted, mark it in the dashboard Tracker tab.")
+
+
+@app.command()
+def recheck(verbose: bool = False):
+    """Re-run the legitimacy checks (trust tier and red flags) on every stored job."""
+    _setup(verbose)
+    with db.session() as s:
+        n = db.recheck_jobs(s, config.load_config())
+    typer.echo(f"Rechecked jobs: {n} changed.")
 
 
 @app.command()

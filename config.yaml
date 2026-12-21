@@ -52,6 +52,7 @@ ats_boards:
   greenhouse: [gitlab, stripe, datadog]
   lever: [spotify, palantir]
   ashby: [ramp, notion]
+  workable: [twoconnect-careers, isupport-worldwide, octal-philippines-inc-4]  # Metro Manila employers
 
 scoring:
   prefilter_top_n: 40      # max jobs per run sent to Claude
@@ -66,3 +67,10 @@ scraping:
 browser:
   profile_dir: data/browser_profile
   headless: false
+
+# Legitimacy checks on scraped jobs (job_goblin/legitimacy.py)
+legitimacy:
+  intern_max_monthly_php: 30000   # intern pay above this (per month) is flagged as implausible
+  usd_to_php: 58                  # rough rate for judging USD pay
+  thin_description_chars: 150     # shorter descriptions are flagged
+  repost_min_companies: 3         # same text under this many companies is flagged as a repost

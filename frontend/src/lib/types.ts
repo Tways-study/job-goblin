@@ -4,7 +4,10 @@ export interface Job {
   id: number; title: string; company: string; location: string; remote: boolean; region: string;
   source: string; url: string; score: number | null; internship: boolean; salary: string;
   posted_at: string | null; first_seen: string | null; skills: string[]; status: Status | null;
+  trust_tier: "verified" | "listed" | "unverified" | ""; flags: Flag[];
 }
+
+export interface Flag { code: string; severity: "hard" | "soft"; reason: string }
 
 export interface FitPart { key: string; title: string; rating?: string; label: string; note: string }
 
@@ -39,4 +42,4 @@ export interface Outreach {
 export interface Task<T = unknown> { id: string; status: "running" | "done" | "error"; result: T; error: string }
 export interface RunRow { name: string; new: number; fetched: number; error?: string }
 
-export interface Filters { q: string; region: "all" | "ph" | "remote"; intern: boolean; min: number; source: string; sort: "match" | "new" | "co" }
+export interface Filters { q: string; region: "all" | "ph" | "remote"; intern: boolean; min: number; source: string; sort: "match" | "new" | "co"; tier: "all" | "verified" | "listed" | "unverified"; hideFlagged: boolean }

@@ -6,7 +6,7 @@ from typing import Iterable
 from sqlalchemy import event
 from sqlmodel import Session, SQLModel, create_engine, select
 
-from . import config
+from . import config, legitimacy
 from .models import Job, JobIn
 
 _engine = None
@@ -18,6 +18,9 @@ def _migrate(eng) -> None:
         have = {r[1] for r in c.exec_driver_sql("PRAGMA table_info(job)")}
         if "match_breakdown" not in have:
             c.exec_driver_sql("ALTER TABLE job ADD COLUMN match_breakdown VARCHAR")
+        for col, default in (("trust_tier", "''"), ("red_flags", "'[]'"), ("flags_dismissed", "'[]'")):
+            if col not in have:
+                c.exec_driver_sql(f"ALTER TABLE job ADD COLUMN {col} VARCHAR NOT NULL DEFAULT {default}")
         if "salary_period" not in have:
             c.exec_driver_sql("ALTER TABLE job ADD COLUMN salary_period VARCHAR NOT NULL DEFAULT ''")
             # these two sources always quote the same period; others are filled by a later search
@@ -54,20 +57,52 @@ def _fill_period(s: Session, job_hash: str, j: JobIn) -> None:
         s.add(row)
 
 
-def upsert_jobs(s: Session, jobs: Iterable[JobIn]) -> tuple[int, int]:
-    """Insert new jobs, deduping by hash(company+title+location). Returns (new, dupes)."""
+def _set_verdict(row: Job, a: legitimacy.Assessment) -> None:
+    row.trust_tier, row.red_flags = a.tier, legitimacy.flags_json(a)
+
+
+def upsert_jobs(s: Session, jobs: Iterable[JobIn], cfg: dict | None = None) -> tuple[int, int]:
+    """Insert new jobs, deduping by hash(company+title+location). Returns (new, dupes).
+    Every job gets a trust verdict; a re-scrape refreshes it but never un-dismisses a flag."""
+    cfg = cfg or {}
+    jobs = list(jobs)
+    counts = legitimacy.repost_counts(jobs)
     existing = set(s.exec(select(Job.hash)).all())
     new = dupes = 0
     for j in jobs:
         h = j.hash
+        verdict = legitimacy.assess(j, cfg, counts.get(legitimacy.description_fingerprint(j.description), 0))
         if h in existing or not j.title or not j.company:
-            if h in existing and j.salary_period:
-                _fill_period(s, h, j)
+            if h in existing:
+                row = s.exec(select(Job).where(Job.hash == h)).first()
+                if row:
+                    _set_verdict(row, verdict)
+                    s.add(row)
+                if j.salary_period:
+                    _fill_period(s, h, j)
             dupes += 1
             continue
         existing.add(h)
         data = j.model_dump()
-        s.add(Job(hash=h, is_internship=j.is_internship, **data))
+        row = Job(hash=h, is_internship=j.is_internship, **data)
+        _set_verdict(row, verdict)
+        s.add(row)
         new += 1
     s.commit()
     return new, dupes
+
+
+def recheck_jobs(s: Session, cfg: dict | None = None) -> int:
+    """Re-assess every stored job (rules change, old rows). Dismissals are left alone."""
+    cfg = cfg or {}
+    rows = list(s.exec(select(Job)).all())
+    counts = legitimacy.repost_counts(rows)
+    changed = 0
+    for row in rows:
+        before = (row.trust_tier, row.red_flags)
+        _set_verdict(row, legitimacy.assess(row, cfg, counts.get(legitimacy.description_fingerprint(row.description), 0)))
+        if (row.trust_tier, row.red_flags) != before:
+            s.add(row)
+            changed += 1
+    s.commit()
+    return changed

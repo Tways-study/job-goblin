@@ -1,4 +1,4 @@
-"""Greenhouse / Lever / Ashby public board JSON APIs."""
+"""Greenhouse / Lever / Ashby / Workable public board JSON APIs."""
 from __future__ import annotations
 
 import logging
@@ -60,6 +60,22 @@ def parse_ashby(payload: dict, slug: str) -> list[JobIn]:
     return out
 
 
+def parse_workable(payload: dict, slug: str) -> list[JobIn]:
+    """Workable's public widget endpoint: {"name": <employer>, "jobs": [...]}."""
+    company = (payload or {}).get("name") or slug
+    out = []
+    for j in (payload or {}).get("jobs") or []:
+        country = j.get("country") or ""
+        loc = ", ".join(x for x in (j.get("city"), country) if x)
+        out.append(JobIn(
+            source="workable", external_id=str(j.get("shortcode", "")), title=j.get("title", ""),
+            company=company, location=loc, remote=bool(j.get("telecommuting")),
+            url=j.get("url") or j.get("shortlink") or "", description=html_to_text(j.get("description", "")),
+            posted_at=parse_dt(j.get("published_on") or j.get("created_at")), ats="workable",
+            region="ph" if country.lower() == "philippines" else "remote"))
+    return out
+
+
 class AtsSource(Source):
     name = "ats"
 
@@ -70,6 +86,7 @@ class AtsSource(Source):
             ("greenhouse", "https://boards-api.greenhouse.io/v1/boards/{}/jobs?content=true", parse_greenhouse),
             ("lever", "https://api.lever.co/v0/postings/{}?mode=json", parse_lever),
             ("ashby", "https://api.ashbyhq.com/posting-api/job-board/{}", parse_ashby),
+            ("workable", "https://apply.workable.com/api/v1/widget/accounts/{}?details=true", parse_workable),
         ]
         for kind, tmpl, parser in specs:
             for slug in boards.get(kind) or []:

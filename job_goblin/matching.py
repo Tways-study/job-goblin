@@ -75,6 +75,8 @@ def prefilter_score(job: Job, profile_skills: list[str], cfg: dict) -> float:
 def select_for_scoring(jobs: list[Job], profile_skills: list[str], cfg: dict, top_n: int) -> list[Job]:
     scored = []
     for j in jobs:
+        if j.hard_flags():  # likely scam: spend no AI call on it
+            continue
         j.prefilter_score = prefilter_score(j, profile_skills, cfg)
         if j.prefilter_score >= 0:
             scored.append(j)

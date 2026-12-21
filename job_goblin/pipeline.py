@@ -46,9 +46,14 @@ def run_scrape(limit: int | None = None, only: list[str] | None = None,
             jobs = cls(cfg).fetch(limit)
             sr.fetched = len(jobs)
             with db.session(engine) as s:
-                sr.new, _ = db.upsert_jobs(s, jobs)
+                sr.new, _ = db.upsert_jobs(s, jobs, cfg)
         except Exception as e:  # every source fails on its own
             sr.error = f"{type(e).__name__}: {e}"
             log.warning("source %s failed: %s", name, sr.error)
         res.sources.append(sr)
+    try:  # old rows and changed rules: judge everything stored, DB-wide repost counts included
+        with db.session(engine) as s:
+            db.recheck_jobs(s, cfg)
+    except Exception as e:
+        log.warning("legitimacy recheck failed: %s", e)
     return res

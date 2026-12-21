@@ -102,3 +102,23 @@ def test_get_retry_cap(monkeypatch):
     with pytest.raises(RuntimeError):
         s.get("https://x.test")
     assert len(calls) == 3
+
+
+def test_workable():
+    jobs = ats.parse_workable(jf("workable.json"), "fixture-co")
+    assert len(jobs) == 3
+    first, intern, bare = jobs
+    assert first.source == "workable" and first.ats == "workable" and first.company == "Fixture Co"
+    assert first.url.startswith("https://apply.workable.com/j/") and first.posted_at is not None
+    assert first.location == "Singapore, Singapore" and first.region == "remote" and not first.remote
+    assert intern.is_internship and "Japan" in intern.location
+    assert bare.title == "Backend Intern" and bare.remote and bare.location == ""
+    assert bare.description == "Learn Python" and bare.posted_at is None
+
+
+def test_workable_philippines_is_ph_region_and_empty_payloads_are_safe():
+    payload = {"name": "PH Co", "jobs": [{"title": "Dev Intern", "shortcode": "X", "url": "https://apply.workable.com/j/X",
+                                          "country": "Philippines", "city": "Pasig"}]}
+    (j,) = ats.parse_workable(payload, "ph-co")
+    assert j.region == "ph" and j.location == "Pasig, Philippines"
+    assert ats.parse_workable({}, "x") == [] and ats.parse_workable({"jobs": None}, "x") == []

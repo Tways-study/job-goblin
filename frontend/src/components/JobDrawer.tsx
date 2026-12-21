@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../state/store";
 import { api } from "../lib/api";
-import { SOURCE_LABEL, STATUSES, STATUS_LABEL } from "../lib/constants";
+import { SOURCE_LABEL, STATUSES, STATUS_LABEL, TIER_LABEL } from "../lib/constants";
 import { ago, safeUrl, skillName } from "../lib/format";
 import { Icon } from "../lib/icons";
 import type { JobDetail, Status } from "../lib/types";
@@ -16,12 +16,13 @@ export function JobDrawer() {
   const open = drawer?.kind === "job";
   const [j, setJ] = useState<JobDetail | null>(null);
   const [reload, setReload] = useState(0);
+  const [confirming, setConfirming] = useState(false);
   const letter = useRef<HTMLTextAreaElement>(null);
   const notes = useRef<HTMLTextAreaElement>(null);
   const body = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!open) { setJ(null); return; }
+    if (!open) { setJ(null); setConfirming(false); return; }
     api<JobDetail>("GET", `/jobs/${drawer.id}`).then(d => { setJ(d); body.current?.scrollTo(0, 0); }, (e: Error) => { toast(e.message, true); closeDrawer(); });
   }, [open, drawer?.nonce, reload]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -31,6 +32,14 @@ export function JobDrawer() {
     if (!status?.has_key) { toast(`Add your ${ai} API key first.`, true); closeDrawer(); location.hash = "#/profile"; return true; }
     if (!status.has_profile) { toast("Upload your resume first.", true); closeDrawer(); location.hash = "#/profile"; return true; }
     return false;
+  };
+  const fill = async (confirm: boolean) => {
+    try { await api("POST", `/jobs/${j!.id}/apply`, { confirm_flagged: confirm }); setConfirming(false); toast("Opening your browser. It fills the form and stops. You press Submit."); }
+    catch (e) { toast((e as Error).message, true); }
+  };
+  const dismiss = async (code: string) => {
+    try { const r = await api<{ flags: JobDetail["flags"] }>("POST", `/jobs/${j!.id}/flags/${code}/dismiss`); setJ({ ...j!, flags: r.flags }); if (!r.flags.length) setConfirming(false); await refreshAll(); }
+    catch (e) { toast((e as Error).message, true); }
   };
   const ex = j ? outreach.find(o => o.job_id === j.id) : undefined;
 
@@ -49,6 +58,7 @@ export function JobDrawer() {
               <button type="button" className="btn btn-icon btn-quiet" aria-label="Close" onClick={closeDrawer}><Icon name="x" /></button>
             </div>
             <div className="tags-row">
+              {j.trust_tier && <span className={`tag tag-tier tag-${j.trust_tier}`}>{TIER_LABEL[j.trust_tier]}</span>}
               {j.internship && <span className="tag tag-hot">Internship</span>}{j.remote && <span className="tag">Remote</span>}{j.salary && <span className="tag">{j.salary}</span>}
             </div>
             <div className="actions">
@@ -59,7 +69,8 @@ export function JobDrawer() {
               </button>
               <button type="button" className="btn" aria-disabled={a?.cover_letter ? undefined : true} onClick={async () => {
                 if (!a?.cover_letter) { toast("Press “Prepare application” first, so there is a cover letter to fill in."); return; }
-                try { await api("POST", `/jobs/${j.id}/apply`); toast("Opening your browser. It fills the form and stops. You press Submit."); } catch (e) { toast((e as Error).message, true); }
+                if (j.flags.length) { setConfirming(true); return; }
+                await fill(false);
               }}><Icon name="play" />Fill form in browser</button>
               <button type="button" className="btn" onClick={() => { closeDrawer(); ex ? openOutreach(ex.id) : openNewOutreach({ job_id: j.id, company: j.company }); }}>
                 <Icon name="phone" />{ex ? "Open outreach" : "Plan outreach"}
@@ -75,6 +86,20 @@ export function JobDrawer() {
           </header>
 
           <div className="drawer-body" ref={body}>
+            {j.flags.length > 0 && (
+              <section aria-labelledby="flags-h" className="flag-box">
+                <h2 id="flags-h" className="d-title">Check this one carefully</h2>
+                <ul className="bullets">{j.flags.map(f => (
+                  <li key={f.code}><span>{f.reason}{f.severity === "hard" && " (not scored)"}</span>
+                    <button type="button" className="btn btn-xs btn-quiet" onClick={() => dismiss(f.code)}>Dismiss</button></li>))}</ul>
+                {confirming && (
+                  <div className="actions" role="alert">
+                    <p className="note">This posting has red flags. Fill the form anyway? You still press Submit yourself.</p>
+                    <button type="button" className="btn btn-sm btn-red" onClick={() => fill(true)}>Fill anyway</button>
+                    <button type="button" className="btn btn-sm btn-quiet" onClick={() => setConfirming(false)}>Cancel</button>
+                  </div>)}
+              </section>
+            )}
             <section aria-labelledby="match-h">
               <h2 id="match-h" className="d-title">{j.score == null ? "Match breakdown" : `${j.score}% match`}</h2>
               {j.match.map(m => (
